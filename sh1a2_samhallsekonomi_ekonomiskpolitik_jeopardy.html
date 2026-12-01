@@ -3,1232 +3,980 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jeopardy – Ekonomisk politik</title>
-
-<script>
-/* =====================================================================
-   INNEHÅLL – ändra frågor och svar här. Logiken längre ner behöver
-   inte röras.
-
-   - Varje kategori: { namn, fragor: [ { poang, fraga, svar }, ... ] }
-   - Lägg frågorna i stigande poängordning (100, 200, 300 ...).
-   - Antalet kategorier får vara fler än fem; startskärmen visar alla.
-   - Ändrar du kategoriernas namn eller antal frågor slutar ett sparat,
-     pågående spel att gå att återuppta (det är avsiktligt).
-   ===================================================================== */
-const JEOPARDY_DATA = {
-  titel: 'Ekonomisk politik',
-  undertitel: 'Samhällskunskap 1a2 · Kapitel 2',
-
-  kategorier: [
-    {
-      namn: 'Tillväxt',
-      fragor: [
-        { poang: 100, fraga: 'Så mäts ekonomisk tillväxt.',
-          svar: 'Förändringen i BNP, i procent, från ett år till nästa.' },
-        { poang: 200, fraga: 'BNP står för detta.',
-          svar: 'Bruttonationalprodukt: värdet av alla varor och tjänster som produceras i ett land under ett år.' },
-        { poang: 300, fraga: 'Två sätt att öka tillväxten.',
-          svar: 'Öka insatserna (arbetskraft, kapital, råvaror) eller använda dem effektivare (öka produktiviteten).' },
-        { poang: 400, fraga: 'Produktivitet betyder så här mycket produceras.',
-          svar: 'Mängden produktion per insats, till exempel per arbetad timme.' },
-        { poang: 500, fraga: 'Äganderätt, rättsväsende och fungerande konkurrens kallas detta, och de är viktiga för tillväxten.',
-          svar: 'Institutioner (spelregler som gör att människor och företag vågar satsa).' }
-      ]
-    },
-    {
-      namn: 'Konjunkturer',
-      fragor: [
-        { poang: 100, fraga: 'Ekonomins upp- och nedgångar över tid kallas detta.',
-          svar: 'Konjunkturer (konjunkturcykeln).' },
-        { poang: 200, fraga: 'Hög efterfrågan, ökande produktion och låg arbetslöshet.',
-          svar: 'Högkonjunktur.' },
-        { poang: 300, fraga: 'Det här händer med arbetslösheten i en lågkonjunktur.',
-          svar: 'Den ökar, eftersom företagen säljer mindre och behöver färre anställda.' },
-        { poang: 400, fraga: 'När efterfrågan blir större än vad ekonomin hinner producera och priserna stiger för snabbt.',
-          svar: 'Överhettning.' },
-        { poang: 500, fraga: 'Förklara i flera steg varför arbetslösheten stiger när hushållen konsumerar mindre.',
-          svar: 'Mindre konsumtion, lägre efterfrågan, företagen säljer mindre, de minskar produktionen och drar ner på personalen, arbetslösheten ökar.' }
-      ]
-    },
-    {
-      namn: 'Finanspolitik',
-      fragor: [
-        { poang: 100, fraga: 'Regeringens politik för skatter och utgifter.',
-          svar: 'Finanspolitik (kallas också budgetpolitik).' },
-        { poang: 200, fraga: 'Den som ansvarar för finanspolitiken.',
-          svar: 'Regeringen (finansministern).' },
-        { poang: 300, fraga: 'Sänkta skatter eller ökade utgifter för att öka efterfrågan.',
-          svar: 'Expansiv finanspolitik (att gasa).' },
-        { poang: 400, fraga: 'I det här konjunkturläget passar åtstramande finanspolitik.',
-          svar: 'Högkonjunktur eller överhettning (att bromsa).' },
-        { poang: 500, fraga: 'Ge ett exempel vardera på hur politiker till vänster och höger ofta vill gasa i en lågkonjunktur.',
-          svar: 'Vänster väljer oftare ökade offentliga utgifter (t.ex. vård, bidrag). Höger väljer oftare sänkta skatter. (Tendenser, inte absoluta regler.)' }
-      ]
-    },
-    {
-      namn: 'Penningpolitik',
-      fragor: [
-        { poang: 100, fraga: 'Sveriges centralbank.',
-          svar: 'Riksbanken.' },
-        { poang: 200, fraga: 'Det här är priset på pengar.',
-          svar: 'Räntan.' },
-        { poang: 300, fraga: 'Riksbankens mål för inflationen.',
-          svar: 'Omkring 2 procent.' },
-        { poang: 400, fraga: 'Riksbanken sänker styrräntan. Det här händer med efterfrågan och inflationen.',
-          svar: 'Båda ökar (billigare att låna, mindre lönsamt att spara).' },
-        { poang: 500, fraga: 'Förklara kedjan när Riksbanken höjer styrräntan.',
-          svar: 'Dyrare lån och mer attraktivt att spara, hushåll och företag konsumerar och investerar mindre, efterfrågan minskar, inflationen sjunker på sikt.' }
-      ]
-    },
-    {
-      namn: 'Mål och medel',
-      fragor: [
-        { poang: 100, fraga: 'Ett av de tre samhällsekonomiska målen är hållbar tillväxt. Nämn något av de andra två.',
-          svar: 'Samhällsekonomisk balans (låg inflation och låg arbetslöshet) eller rättvis inkomstfördelning.' },
-        { poang: 200, fraga: 'Det politikområde som ska jämna ut konjunkturen.',
-          svar: 'Stabiliseringspolitik.' },
-        { poang: 300, fraga: 'Kontracyklisk betyder detta.',
-          svar: 'Att gå emot konjunktursvängningarna (gasa i lågkonjunktur, bromsa i högkonjunktur).' },
-        { poang: 400, fraga: 'Fördelningspolitiken använder främst dessa två verktyg.',
-          svar: 'Skatter och transfereringar (socialförsäkringar och bidrag).' },
-        { poang: 500, fraga: 'Den brittiske ekonomen som menade att nedgångar beror på för låg efterfrågan och att staten då kan öka den.',
-          svar: 'John Maynard Keynes.' }
-      ]
-    }
-  ],
-
-  slutfraga: {
-    fraga: 'Staten har två verktyg för stabiliseringspolitik. Vilka, och vem ansvarar för vardera?',
-    svar: 'Finanspolitik (regeringen, skatter och utgifter) och penningpolitik (Riksbanken, styrräntan).'
-  }
-};
-/* ===================== SLUT PÅ INNEHÅLL ===================== */
-</script>
-
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Jeopardy – Ekonomisk politik | Sa1a2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;0,800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* Standardutseende för Jeopardy på johnshemsida (se claude.md):
-     mörk spelplan, egen färg per kategori, Fredoka på siffror,
-     EB Garamond på brödtext. Faller tillbaka på systemtypsnitt utan nät. */
-  :root {
-    --navy: #0b1120;
-    --navy2: #111c33;
-    --navy3: #1a2744;
-    --ink: #0b1120;
-    --area: #fb923c;          /* Samhällsekonomi-områdets färg */
-    --area-dark: #7c2d12;
-    --gold: #f0b429;
-    --page: #f8fafc;
-    --page-text: #0f172a;
-    --page-muted: #64748b;
-    --panel: #ffffff;
-    --panel-border: #e2e8f0;
-    --field: #f8fafc;
-    --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
-    --round: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+  :root{
+    --navy:#0b1120;
+    --navy2:#111c33;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --page: #0f172a;
-      --page-text: #e2e8f0;
-      --page-muted: #94a3b8;
-      --panel: #1e293b;
-      --panel-border: #334155;
-      --field: #0f172a;
-    }
+  body{font-family:'EB Garamond',serif;}
+  .num{font-family:'Fredoka',sans-serif;font-variant-numeric:tabular-nums;}
+
+  /* ── Scenen ── */
+  #jp-stage{
+    background:var(--navy);
+    border-radius:1.25rem;
+    overflow:hidden;
+    position:relative;
+    display:flex;flex-direction:column;
+    height:min(78vh,660px);
+  }
+  #jp-stage.jp-fs{
+    position:fixed;inset:0;z-index:400;
+    height:100dvh;border-radius:0;
+  }
+  #jp-stage:fullscreen{height:100dvh;border-radius:0;}
+
+  /* ── Rutnät ── */
+  #jp-board{
+    flex:1;min-height:0;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    grid-template-rows:auto repeat(5,1fr);
+    gap:6px;padding:10px;
+  }
+  .jp-head{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:'Fredoka',sans-serif;font-weight:700;
+    text-transform:uppercase;letter-spacing:.06em;line-height:1.1;
+    font-size:clamp(.6rem,1.5vh,.95rem);
+    color:#fff;padding:.5rem .35rem;border-radius:.6rem .6rem .2rem .2rem;
+    overflow-wrap:break-word;
+  }
+  .jp-cell{
+    display:flex;align-items:center;justify-content:center;
+    border-radius:.6rem;cursor:pointer;
+    font-family:'Fredoka',sans-serif;font-weight:700;
+    font-size:clamp(1.3rem,4.6vh,3.1rem);
+    border:1px solid rgba(255,255,255,.07);
+    transition:transform .12s ease,filter .12s ease,background .12s ease;
+  }
+  .jp-cell:hover:not(.jp-used){transform:translateY(-2px) scale(1.02);}
+  .jp-cell:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  .jp-used{
+    background:rgba(255,255,255,.04)!important;color:rgba(255,255,255,.16)!important;
+    cursor:default;transform:none;font-size:clamp(1rem,2.6vh,1.6rem);
   }
 
-  *, *::before, *::after { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: var(--page);
-    color: var(--page-text);
-    font-family: var(--serif);
-    font-size: 21px;
-    line-height: 1.4;
-    min-height: 100vh;
+  /* ── Lagrad ── */
+  #jp-teams{
+    display:grid;gap:6px;padding:0 10px 10px;
+    grid-template-columns:repeat(var(--tc,2),1fr);
   }
-  h1, h2, h3 { margin: 0; line-height: 1.15; }
-  button, input, select { font: inherit; color: inherit; }
-  :focus-visible { outline: 3px solid var(--area); outline-offset: 3px; }
-  .num { font-family: var(--round); font-variant-numeric: tabular-nums; }
+  .jp-team{
+    background:var(--navy2);border-radius:.7rem;padding:.4rem .6rem;
+    display:flex;align-items:center;gap:.6rem;border:1px solid rgba(255,255,255,.08);
+  }
+  .jp-team .nm{
+    flex:1;min-width:0;color:#cbd5e1;font-weight:700;
+    font-size:clamp(.7rem,1.6vh,.95rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .jp-team .sc{font-family:'Fredoka',sans-serif;font-size:clamp(1rem,2.6vh,1.6rem);font-weight:700;}
+  .jp-step{
+    background:rgba(255,255,255,.08);color:#e2e8f0;border:none;border-radius:.4rem;
+    width:1.7rem;height:1.7rem;font-weight:700;cursor:pointer;font-family:'Fredoka',sans-serif;
+  }
+  .jp-step:hover{background:rgba(255,255,255,.2);}
 
-  /* ---------- Knappar ---------- */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5em;
-    border-radius: 12px; border: 2px solid currentColor;
-    padding: .5em 1.1em; font-family: var(--round); font-weight: 600; cursor: pointer;
-    background: transparent; min-height: 48px; letter-spacing: .01em;
-  }
-  .btn-primary { background: var(--area); border-color: var(--area); color: var(--area-dark); }
-  .btn-primary:hover { background: #f97316; border-color: #f97316; }
-  .btn-large { font-size: clamp(21px, 1.5vw, 30px); padding: .55em 1.4em; }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-  kbd {
-    font-family: var(--round); font-size: .7em; font-weight: 600;
-    border: 1.5px solid currentColor; border-radius: 6px; padding: 0 .4em; opacity: .85;
+  #jp-turn{font-size:clamp(.8rem,2vh,1.1rem);}
+  #jp-round{
+    font-family:'Fredoka',sans-serif;
+    font-size:clamp(.55rem,1.3vh,.72rem);
   }
 
-  .back-link {
-    position: absolute; top: 16px; left: 16px;
-    color: var(--page-muted); text-decoration: none; font-size: 15px; font-weight: 600;
-    font-family: system-ui, sans-serif;
-    background: var(--panel); padding: 8px 14px; border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  /* ── Modal ── */
+  #jp-modal{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(4,8,18,.9);}
+  #jp-modal.on{display:flex;}
+  .jp-card{background:#fff;border-radius:1.1rem;width:100%;max-width:820px;max-height:94%;overflow-y:auto;padding:1.1rem 1.3rem 1rem;}
+  #jp-q{font-size:clamp(1.05rem,2.7vh,1.6rem);overflow-wrap:break-word;}
+  .jp-opt{
+    text-align:left;font-family:'EB Garamond',serif;border:2px solid #e2e8f0;background:#fff;
+    border-radius:.7rem;padding:.6rem .8rem;font-size:clamp(.85rem,1.9vh,1.05rem);
+    line-height:1.35;transition:all .12s ease;width:100%;overflow-wrap:anywhere;
   }
-  .back-link:hover { color: #c2410c; }
+  .jp-opt:hover:not(:disabled){background:#f8fafc;}
+  .jp-opt:disabled{cursor:default;}
+  .jp-picked{background:#fef3c7!important;border-color:#f59e0b!important;}
+  .jp-wrong{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b;opacity:.65;}
+  .jp-correct{background:#dcfce7!important;border-color:#16a34a!important;color:#166534;font-weight:700;}
+  .jp-bar{transition:width 1s linear,background-color .3s;}
 
-  /* ---------- Startskärm (ljus sida som övriga spel) ---------- */
-  #view-start { position: relative; padding: 76px 16px 32px; }
-  .start-wrap { max-width: 1400px; margin: 0 auto; }
-  .start-head { border-left: 5px solid var(--area); padding-left: 18px; margin-bottom: 28px; }
-  .kicker { text-transform: uppercase; letter-spacing: .16em; font-weight: 700; color: var(--page-muted); font-size: 15px; margin: 0 0 6px; font-family: system-ui, sans-serif; }
-  .start-head h1 { font-size: clamp(36px, 3.4vw, 60px); font-style: italic; font-weight: 700; }
-  .start-head .sub { color: var(--page-muted); margin: 6px 0 0; font-size: 22px; }
-  .start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .panel { background: var(--panel); border: 1px solid var(--panel-border); border-top: 6px solid var(--area); border-radius: 18px; padding: 22px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
-  .panel h2 { font-size: 28px; margin-bottom: 14px; font-weight: 700; }
-  .panel .hint { color: var(--page-muted); font-size: 18px; margin: 0 0 12px; }
-  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-  .field label { font-size: 17px; font-weight: 700; color: var(--page-muted); }
-  .field input, .field select, .select-inline {
-    border: 2px solid var(--panel-border); border-radius: 10px; padding: 8px 12px; background: var(--field);
-    min-height: 46px; font-family: var(--serif);
+  /* ── Helskärm: skala upp allt eleverna ska läsa från bänkraden ──
+     .jp-fs sätts alltid av jpToggleFullscreen (även när Fullscreen API
+     saknas); :fullscreen/:-webkit-full-screen fångar äkta helskärm.
+     Inget här nedan påverkar normalvyn i webbläsarfönstret. */
+  #jp-stage.jp-fs #jp-turn,
+  #jp-stage:fullscreen #jp-turn,
+  #jp-stage:-webkit-full-screen #jp-turn{
+    font-size:clamp(1.05rem,2.8vh,2rem);
   }
-  .row-inline { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-  .check {
-    display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 10px;
-    border: 2px solid var(--panel-border); background: var(--field); margin-bottom: 10px; cursor: pointer;
+  #jp-stage.jp-fs #jp-round,
+  #jp-stage:fullscreen #jp-round,
+  #jp-stage:-webkit-full-screen #jp-round{
+    font-size:clamp(.75rem,1.8vh,1.2rem);
+    padding:clamp(.2rem,.6vh,.4rem) clamp(.7rem,1.4vw,1.15rem);
   }
-  .check input { width: 24px; height: 24px; margin: 3px 0 0; flex: none; accent-color: #ea580c; cursor: pointer; }
-  .check small { display: block; color: var(--page-muted); font-size: 17px; }
-  .cat-dot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 8px; vertical-align: -1px; }
-  .start-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 26px; }
-  #view-start .btn:not(.btn-primary) { color: #c2410c; }
-  .msg { color: #c2410c; font-weight: 700; min-height: 1.4em; text-align: center; margin: 14px 0 0; }
-  .saved-note { color: var(--page-muted); font-size: 17px; text-align: center; margin-top: 10px; }
-  .designed { text-align: center; margin-top: 36px; color: #94a3b8; font-size: 13px; text-transform: uppercase; letter-spacing: .2em; font-weight: 800; font-style: italic; font-family: system-ui, sans-serif; }
+  #jp-stage.jp-fs #jp-board,
+  #jp-stage:fullscreen #jp-board,
+  #jp-stage:-webkit-full-screen #jp-board{
+    gap:clamp(6px,.9vh,12px);
+    padding:clamp(10px,1.4vh,18px);
+  }
+  #jp-stage.jp-fs .jp-head,
+  #jp-stage:fullscreen .jp-head,
+  #jp-stage:-webkit-full-screen .jp-head{
+    font-size:clamp(.85rem,2.1vh,1.7rem);
+    letter-spacing:.04em;
+    padding:clamp(.5rem,1.2vh,.9rem) .45rem;
+    overflow-wrap:break-word;
+  }
+  #jp-stage.jp-fs .jp-cell,
+  #jp-stage:fullscreen .jp-cell,
+  #jp-stage:-webkit-full-screen .jp-cell{
+    font-size:clamp(1.8rem,6.2vh,4.6rem);
+  }
+  #jp-stage.jp-fs .jp-used,
+  #jp-stage:fullscreen .jp-used,
+  #jp-stage:-webkit-full-screen .jp-used{
+    font-size:clamp(1.2rem,3.2vh,2.4rem);
+  }
+  #jp-stage.jp-fs .jp-team,
+  #jp-stage:fullscreen .jp-team,
+  #jp-stage:-webkit-full-screen .jp-team{
+    padding:clamp(.4rem,1vh,.8rem) clamp(.6rem,1.2vw,1rem);
+  }
+  #jp-stage.jp-fs .jp-team .nm,
+  #jp-stage:fullscreen .jp-team .nm,
+  #jp-stage:-webkit-full-screen .jp-team .nm{
+    font-size:clamp(.95rem,2.3vh,1.8rem);
+  }
+  #jp-stage.jp-fs .jp-team .sc,
+  #jp-stage:fullscreen .jp-team .sc,
+  #jp-stage:-webkit-full-screen .jp-team .sc{
+    font-size:clamp(1.3rem,3.4vh,2.6rem);
+  }
+  #jp-stage.jp-fs .jp-step,
+  #jp-stage:fullscreen .jp-step,
+  #jp-stage:-webkit-full-screen .jp-step{
+    width:clamp(1.7rem,3.4vh,2.6rem);height:clamp(1.7rem,3.4vh,2.6rem);
+    font-size:clamp(.85rem,1.9vh,1.35rem);
+  }
+  #jp-stage.jp-fs #jp-modal .jp-card,
+  #jp-stage:fullscreen #jp-modal .jp-card,
+  #jp-stage:-webkit-full-screen #jp-modal .jp-card{
+    max-width:min(1500px,94vw);
+    max-height:96%;
+    padding:clamp(1.1rem,2.4vh,2.2rem) clamp(1.2rem,2.6vw,3rem);
+    border-radius:1.4rem;
+  }
+  #jp-stage.jp-fs #jp-cat,
+  #jp-stage:fullscreen #jp-cat,
+  #jp-stage:-webkit-full-screen #jp-cat{
+    font-size:clamp(.8rem,1.7vh,1.2rem);
+    padding:clamp(.3rem,.8vh,.55rem) clamp(.8rem,1.6vw,1.35rem);
+  }
+  #jp-stage.jp-fs #jp-val,
+  #jp-stage:fullscreen #jp-val,
+  #jp-stage:-webkit-full-screen #jp-val,
+  #jp-stage.jp-fs #jp-time,
+  #jp-stage:fullscreen #jp-time,
+  #jp-stage:-webkit-full-screen #jp-time{
+    font-size:clamp(1rem,2.3vh,1.7rem);
+  }
+  #jp-stage.jp-fs #jp-answering,
+  #jp-stage:fullscreen #jp-answering,
+  #jp-stage:-webkit-full-screen #jp-answering{
+    font-size:clamp(.85rem,1.8vh,1.15rem);
+    padding:.35rem 1rem;
+  }
+  #jp-stage.jp-fs #jp-banner p,
+  #jp-stage:fullscreen #jp-banner p,
+  #jp-stage:-webkit-full-screen #jp-banner p{
+    font-size:clamp(.9rem,1.9vh,1.25rem);
+  }
+  #jp-stage.jp-fs #jp-q,
+  #jp-stage:fullscreen #jp-q,
+  #jp-stage:-webkit-full-screen #jp-q{
+    font-size:clamp(1.35rem,3.2vh,2.4rem);
+    margin-bottom:clamp(.9rem,2.2vh,1.6rem);
+    overflow-wrap:break-word;
+  }
+  #jp-stage.jp-fs #jp-opts,
+  #jp-stage:fullscreen #jp-opts,
+  #jp-stage:-webkit-full-screen #jp-opts{
+    gap:clamp(.55rem,1.4vh,1rem);
+  }
+  #jp-stage.jp-fs #jp-opts .jp-opt,
+  #jp-stage:fullscreen #jp-opts .jp-opt,
+  #jp-stage:-webkit-full-screen #jp-opts .jp-opt{
+    display:flex;align-items:center;
+    min-height:clamp(2.6rem,7.5vh,5rem);
+    padding:clamp(.6rem,1.5vh,1.2rem) clamp(.9rem,2vw,1.7rem);
+    font-size:clamp(1.15rem,2.8vh,2.3rem);
+    line-height:1.3;
+    border-width:3px;
+    overflow-wrap:anywhere;
+  }
+  #jp-stage.jp-fs #jp-expl-wrap,
+  #jp-stage:fullscreen #jp-expl-wrap,
+  #jp-stage:-webkit-full-screen #jp-expl-wrap{
+    font-size:clamp(1rem,2.1vh,1.5rem);
+    padding:clamp(.7rem,1.6vh,1.1rem) clamp(.8rem,1.8vw,1.3rem);
+  }
 
-  /* ---------- Mörk spelplan ---------- */
-  body.layout-game, body.layout-final, body.layout-end { background: var(--navy); color: #e2e8f0; }
-  body.layout-game { height: 100vh; min-height: 620px; display: flex; flex-direction: column; overflow: hidden; }
-  body.layout-final { display: flex; flex-direction: column; min-height: 100vh; }
-  /* feedbackknappen (feedback-widget.js) hör till startsidan, inte till spelplanen */
-  body.layout-game > div:not(#overlay):not(#rules), body.layout-final > div:not(#overlay):not(#rules) { display: none; }
-
-  #view-game { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 12px 14px 10px; gap: 10px; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .topbar h1 { font-family: var(--round); font-weight: 600; font-size: clamp(22px, 1.7vw, 34px); color: #fff; }
-  .topbar .sub { color: #94a3b8; font-size: 18px; margin: 0; }
-  .round-pill { font-family: var(--round); font-weight: 600; background: var(--area); color: var(--area-dark); border-radius: 99px; padding: 3px 14px; font-size: clamp(15px, 1vw, 19px); margin-right: 10px; }
-  .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .tools .btn, .toggle {
-    font-size: 17px; min-height: 42px; padding: .3em .9em; color: #e2e8f0;
-    border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); border-radius: 10px;
-  }
-  .tools .btn:hover, .toggle:hover { background: rgba(255,255,255,.14); }
-  .toggle { display: inline-flex; align-items: center; gap: 8px; font-family: var(--round); font-weight: 600; cursor: pointer; }
-  .toggle input { width: 20px; height: 20px; accent-color: var(--area); }
-  .status { color: #cbd5e1; font-family: var(--round); font-weight: 500; }
-
-  #board { flex: 1; min-height: 0; display: grid; gap: clamp(6px, .8vh, 10px); }
-  .cat-head {
-    background: var(--c); color: var(--ink);
-    border-radius: .6rem .6rem .2rem .2rem; padding: .45em .4em;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    font-family: var(--round); font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
-    font-size: clamp(18px, 1.55vw, 32px); line-height: 1.1;
-    overflow-wrap: break-word; hyphens: auto; min-height: 2.4em;
-  }
-  .cell {
-    background: rgba(var(--rgb), .13); color: var(--c);
-    border: 1px solid rgba(255,255,255,.07); border-radius: .6rem; cursor: pointer; min-height: 60px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
-    font-family: var(--round); font-weight: 700; padding: 4px;
-    transition: transform .12s ease, background .12s ease, color .12s ease;
-  }
-  .cell .pts { font-size: clamp(32px, 6.4vh, 80px); line-height: 1; font-variant-numeric: tabular-nums; }
-  .cell:hover:not(.used) { background: var(--c); color: var(--ink); transform: translateY(-2px) scale(1.02); }
-  .cell:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  .cell.used {
-    background: rgba(255,255,255,.035); color: rgba(226,232,240,.42); cursor: default;
-    border: 1px dashed rgba(255,255,255,.14);
-  }
-  .cell.used .pts { text-decoration: line-through; text-decoration-thickness: 3px; font-size: clamp(28px, 4.2vh, 52px); }
-  .cell.used .done { font-size: clamp(16px, 2.1vh, 26px); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; }
-
-  .all-done {
-    display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;
-    background: var(--navy2); border: 2px solid var(--area); border-radius: 14px; padding: 10px 18px;
-    font-family: var(--round); font-size: clamp(20px, 1.4vw, 28px); font-weight: 600; color: #fff;
+  /* Mobil: lagpanelen i två kolumner så namn och knappar får plats. */
+  @media (max-width:767px){
+    #jp-teams{grid-template-columns:repeat(2,1fr);}
+    #jp-board{gap:4px;padding:6px;}
+    .jp-head{font-size:clamp(.5rem,2.6vw,.8rem);letter-spacing:.02em;padding:.4rem .2rem;}
   }
 
-  /* ---------- Lagrad ---------- */
-  #scoreArea { padding: 0 14px 12px; }
-  #scoreboard { display: grid; gap: 8px; }
-  .team {
-    background: var(--navy2); border: 2px solid rgba(255,255,255,.08); border-radius: .8rem;
-    padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
-    border-left: 6px solid var(--tc);
-  }
-  .team.is-current { border-color: var(--tc); background: var(--navy3); box-shadow: 0 0 0 2px var(--tc); }
-  .team-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-  .team-name {
-    background: none; border: none; padding: 0; cursor: pointer; text-align: left;
-    font-family: var(--serif); font-weight: 700; font-size: clamp(19px, 1.35vw, 28px); color: #e2e8f0;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
-  }
-  .team-name:hover { text-decoration: underline; }
-  .badge {
-    flex: none; font-family: var(--round); font-size: clamp(13px, .85vw, 17px); font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-    background: var(--tc); color: var(--ink); border-radius: 8px; padding: 2px 8px;
-  }
-  .team-mid { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .team-score { font-family: var(--round); font-size: clamp(30px, 2.5vw, 48px); font-weight: 700; color: var(--tc); font-variant-numeric: tabular-nums; line-height: 1.05; }
-  .team-last { font-family: var(--round); font-size: clamp(14px, .9vw, 18px); color: #94a3b8; font-weight: 500; white-space: nowrap; }
-  .team-adj { display: flex; gap: 6px; }
-  .team-adj button {
-    flex: 1; border: none; background: rgba(255,255,255,.08); color: #e2e8f0; border-radius: 8px;
-    font-family: var(--round); font-weight: 600; font-size: 16px; padding: 4px 0; cursor: pointer; min-height: 32px;
-  }
-  .team-adj button:hover { background: rgba(255,255,255,.2); }
-
-  /* ---------- Frågekort (modal över spelplanen) ---------- */
-  .overlay {
-    position: fixed; inset: 0; z-index: 100; background: rgba(4,8,18,.92);
-    display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; outline: none;
-  }
-  .ov-card {
-    background: #fff; color: #0f172a; border-radius: 1.4rem;
-    width: 100%; max-width: min(1500px, 94vw); max-height: 96vh; overflow-y: auto;
-    display: flex; flex-direction: column; gap: clamp(12px, 2vh, 24px);
-    padding: clamp(18px, 2.6vh, 36px) clamp(20px, 2.8vw, 52px);
-  }
-  .ov-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-  .ov-meta { margin: 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .ov-cat { font-family: var(--round); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: var(--c); color: var(--ink); border-radius: 99px; padding: .25em .9em; font-size: clamp(16px, 1.2vw, 24px); }
-  .ov-val { font-family: var(--round); font-weight: 700; font-size: clamp(22px, 1.8vw, 34px); color: #0f172a; }
-  .ov-flag { font-family: var(--round); font-weight: 700; font-size: clamp(16px, 1.2vw, 24px); color: #92400e; background: #fef3c7; border: 2px solid var(--gold); border-radius: 99px; padding: .15em .8em; }
-  .ov-top .btn { font-size: 18px; color: #475569; border: 2px solid #e2e8f0; }
-  .ov-top .btn:hover { background: #f1f5f9; }
-  .timer { display: flex; align-items: center; gap: 12px; font-family: var(--round); font-size: clamp(20px, 1.5vw, 30px); font-weight: 600; color: #475569; }
-  .timer-track { width: clamp(120px, 14vw, 260px); height: 12px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
-  .timer-fill { height: 100%; width: 100%; background: var(--c, var(--area)); transition: width .25s linear; }
-  .ov-body { display: flex; flex-direction: column; }
-  .ov-inner { width: 100%; display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 28px); align-items: stretch; }
-  #ovDouble { align-items: center; text-align: center; padding: 2vh 0; }
-  .double-title {
-    font-family: var(--round); font-size: clamp(56px, 7vw, 128px); font-weight: 700; color: #b45309; margin: 0;
-    background: #fef3c7; border: 4px solid var(--gold); border-radius: 24px; padding: .05em .6em;
-  }
-  .double-text { font-size: clamp(22px, 1.7vw, 34px); margin: 0; }
-  .select-inline { font-size: clamp(21px, 1.5vw, 30px); min-width: 280px; background: #fff; color: #0f172a; border-color: #cbd5e1; }
-  .q { margin: 0; font-family: var(--serif); font-size: clamp(32px, 3.4vw, 66px); font-weight: 600; line-height: 1.22; overflow-wrap: break-word; color: #0f172a; }
-  .answer {
-    width: 100%; background: rgba(var(--rgb, 251,146,60), .12); border-left: 8px solid var(--c, var(--area));
-    border-radius: 0 14px 14px 0; padding: clamp(12px, 1.8vh, 22px) clamp(16px, 1.8vw, 30px);
-  }
-  .answer.teacher { border-left-style: dashed; background: #f8fafc; }
-  .answer-label { margin: 0 0 4px; font-family: var(--round); font-size: clamp(15px, 1vw, 20px); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #475569; }
-  .answer-text { margin: 0; font-size: clamp(26px, 2.5vw, 48px); font-weight: 600; line-height: 1.28; color: #0f172a; }
-  .ov-actions { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .ov-actions .btn-primary { color: var(--area-dark); }
-  .judge-grid { display: grid; gap: 10px; width: 100%; }
-  .judge {
-    background: #f8fafc; border: 2px solid #e2e8f0; border-left: 6px solid var(--tc); border-radius: 12px; padding: 10px 12px;
-    display: flex; flex-direction: column; gap: 8px; min-width: 0;
-  }
-  .judge-name { font-weight: 700; font-size: clamp(19px, 1.3vw, 26px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .judge-btns { display: flex; gap: 8px; }
-  .judge-btns .btn { flex: 1; font-size: clamp(18px, 1.2vw, 24px); padding: .3em .5em; }
-  .judge-btns .btn-ok { background: #0f172a; border-color: #0f172a; color: #fff; }
-  .judge-btns .btn-ok:hover { background: #1e293b; }
-  .judge-btns .btn-no { color: #475569; border-color: #cbd5e1; background: #fff; }
-  .judge-btns .btn-no:hover { background: #f1f5f9; }
-  .judge-state { font-family: var(--round); font-weight: 700; font-size: clamp(18px, 1.25vw, 24px); color: #991b1b; padding: .3em 0; }
-  #ovNone { color: #475569; border-color: #cbd5e1; }
-  #ovNone:hover { background: #f1f5f9; }
-  .keys-help { color: #64748b; font-size: 17px; margin: 0; text-align: center; }
-
-  /* ---------- Slutfråga ---------- */
-  #view-final { flex: 1; display: flex; flex-direction: column; padding: 3vh 4vw 2vh; }
-  .final-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 2.4vh, 28px); text-align: center; }
-  .final-title { font-family: var(--round); font-size: clamp(44px, 4.4vw, 84px); font-weight: 700; color: var(--gold); margin: 0; }
-  .rule {
-    margin: 0; font-family: var(--round); font-size: clamp(18px, 1.3vw, 26px); font-weight: 500; color: #e2e8f0;
-    background: var(--navy2); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 8px 18px;
-  }
-  #view-final .q { color: #fff; max-width: 1600px; }
-  .instr { margin: 0; color: #cbd5e1; font-size: clamp(20px, 1.4vw, 28px); }
-  #finalAnswerWrap .answer { background: #fff; border-left-color: var(--gold); text-align: left; }
-  .final-checks { display: grid; gap: 10px; width: 100%; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .final-checks .check { font-size: clamp(20px, 1.4vw, 26px); font-weight: 700; background: var(--navy2); border-color: rgba(255,255,255,.15); color: #e2e8f0; text-align: left; }
-
-  /* ---------- Slutskärm ---------- */
-  #view-end { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
-  .end-wrap { width: 100%; max-width: 1100px; text-align: center; }
-  .end-title { font-family: var(--round); font-size: clamp(44px, 4.2vw, 80px); font-weight: 700; color: #fff; }
-  .winner { font-family: var(--round); font-size: clamp(28px, 2.5vw, 48px); font-weight: 600; color: var(--gold); margin: 10px 0 26px; }
-  .ranking { list-style: none; padding: 0; margin: 0 0 30px; display: flex; flex-direction: column; gap: 10px; }
-  .ranking li {
-    display: grid; grid-template-columns: 3.2em 1fr auto; align-items: center; gap: 14px;
-    background: var(--navy2); border: 1px solid rgba(255,255,255,.1); border-left: 8px solid var(--tc); border-radius: 14px; padding: 12px 22px;
-    font-size: clamp(22px, 1.8vw, 36px); text-align: left; color: #e2e8f0;
-  }
-  .ranking li.first { border: 3px solid var(--gold); border-left: 8px solid var(--tc); background: var(--navy3); }
-  .rank { font-family: var(--round); font-weight: 700; color: #94a3b8; }
-  .r-name { font-weight: 700; overflow-wrap: anywhere; }
-  .r-name small { display: block; font-family: var(--round); font-size: .55em; text-transform: uppercase; letter-spacing: .12em; color: var(--gold); font-weight: 700; }
-  .r-score { font-family: var(--round); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tc); }
-  .end-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-  #view-end .btn:not(.btn-primary) { color: #e2e8f0; }
-  #view-end .saved-note { color: #94a3b8; }
-
-  /* ---------- Mindre skärmar ---------- */
-  @media (max-width: 1000px) {
-    .start-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 760px) {
-    body { font-size: 19px; }
-    body.layout-game { height: auto; overflow: visible; }
-    #view-game { padding: 10px; }
-    #board { min-height: 70vh; gap: 5px; }
-    .cat-head { font-size: 12px; padding: 6px 3px; letter-spacing: 0; }
-    .cell .pts { font-size: 26px; }
-    .cell.used .pts { font-size: 24px; }
-    .cell.used .done { font-size: 12px; }
-    .tools .btn, .toggle { font-size: 15px; }
-    .overlay { padding: 8px; }
-    .back-link { position: static; display: inline-block; margin-bottom: 16px; }
-    #view-start { padding-top: 16px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition: none !important; animation: none !important; }
-  }
-  /* ---------- Standardregler: tur, svarande lag, banner, regelruta ---------- */
-  .turn-text { font-family: var(--round); font-weight: 600; font-size: clamp(18px, 1.4vw, 28px); color: var(--tc); margin: 2px 0 0; }
-  .team-name { cursor: default; }
-  .answering { font-family: var(--round); font-weight: 700; font-size: clamp(16px, 1.2vw, 24px); color: var(--ink); background: var(--tc); border-radius: 99px; padding: .2em .9em; }
-  .steal-note { font-family: var(--round); font-weight: 600; font-size: clamp(16px, 1.1vw, 22px); color: #92400e; background: #fef3c7; border-radius: 10px; padding: .3em .8em; margin: 0; align-self: flex-start; }
-  .timer-fill.low { background: #dc2626; }
-  .timer.low { color: #b91c1c; }
-  .banner { margin: 0; font-family: var(--round); font-weight: 600; font-size: clamp(20px, 1.6vw, 32px); color: #0f172a; background: #f1f5f9; border-left: 8px solid var(--tc, #94a3b8); border-radius: 0 12px 12px 0; padding: .5em .9em; }
-  .act-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  .btn-ok { background: #0f172a; border-color: #0f172a; color: #fff; }
-  .btn-ok:hover { background: #1e293b; }
-  .btn-no { color: #475569; border-color: #cbd5e1; background: #fff; }
-  .btn-no:hover { background: #f1f5f9; }
-  .rules-card { max-width: min(1200px, 94vw); }
-  .rules-card h2 { font-family: var(--round); font-weight: 700; font-size: clamp(30px, 2.6vw, 50px); color: #0f172a; }
-  .rules-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: .45em; font-size: clamp(20px, 1.45vw, 28px); line-height: 1.35; color: #1e293b; }
-  .rules-list b { color: #0f172a; }
-  #view-inter { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
-  .facit-panel p { margin: 0 0 12px; color: var(--page-muted); font-size: 18px; }
-  #facit { display: none; }
-  @media print {
-    body > *:not(#facit) { display: none !important; }
-    body { background: #fff; color: #000; font-size: 12pt; }
-    #facit { display: block; }
-    #facit h1 { font-size: 18pt; margin-bottom: 8pt; }
-    #facit h2 { font-size: 14pt; margin: 12pt 0 4pt; }
-    #facit table { width: 100%; border-collapse: collapse; }
-    #facit td, #facit th { border: 1px solid #999; padding: 4pt 6pt; vertical-align: top; text-align: left; }
-    #facit tr { break-inside: avoid; }
-  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
 </style>
 </head>
-<body>
+<body class="bg-slate-50">
 
-<!-- ======================= STARTSKÄRM ======================= -->
-<section id="view-start" aria-labelledby="startTitle">
-  <a href="sh1a2_samhallsekonomi.html" class="back-link" onclick="smartBack(event)">← Tillbaka till området</a>
-  <div class="start-wrap">
-    <div class="start-head">
-      <p class="kicker" id="startKicker"></p>
-      <h1 id="startTitle"></h1>
-      <p class="sub">Lagspel för projektorn – fast turordning, stöld till halva poängen och en slutfråga</p>
+<a href="sh1a2_samhallsekonomi.html" onclick="smartBack(event)" class="fixed top-4 left-4 z-50 text-sm font-medium text-slate-500 hover:text-orange-700 bg-white/90 px-3 py-2 rounded-xl shadow-sm transition-colors">← Tillbaka till området</a>
+
+<div class="max-w-5xl mx-auto px-5 py-8">
+
+  <div class="border-l-4 pl-4 mb-8" style="border-color: #fb923c;">
+    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Samhällskunskap Sa1a2 · Spel</p>
+    <h1 class="text-3xl md:text-4xl font-bold italic text-slate-900">Jeopardy – Ekonomisk politik</h1>
+    <p class="text-slate-500 text-sm mt-1 italic">Två omgångar · 100–500p och 600–1000p</p>
+  </div>
+
+  <!-- ══ SETUP ══ -->
+  <div id="jp-setup" class="max-w-sm mx-auto bg-white border-2 border-slate-200 rounded-2xl p-6">
+    <h2 class="font-bold text-xl mb-4 text-center">Vilka lag tävlar?</h2>
+    <div id="jp-team-inputs" class="space-y-2 mb-3"></div>
+    <div class="flex justify-center gap-5 mb-5 text-xs font-bold text-orange-700">
+      <button id="jp-add" onclick="jpChangeTeamCount(1)">+ Lägg till lag</button>
+      <button id="jp-remove" onclick="jpChangeTeamCount(-1)">− Ta bort lag</button>
+    </div>
+    <button onclick="jpStartGame()" class="w-full py-3 rounded-xl font-bold uppercase tracking-wide text-sm hover:brightness-95" style="background:#fb923c;color:#7c2d12">Starta spelet</button>
+  </div>
+
+  <!-- ══ SCEN ══ -->
+  <div id="jp-stage" class="hidden">
+
+    <div class="flex items-center gap-3 px-4 pt-3 pb-1">
+      <p class="text-slate-400 text-[11px] uppercase tracking-[.2em] font-bold truncate">Ekonomisk politik</p>
+      <span id="jp-round" class="px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wide whitespace-nowrap"></span>
+      <span class="flex-1"></span>
+      <button onclick="jpShowRules(false)" class="text-slate-400 hover:text-white text-xs font-bold">Regler</button>
+      <button onclick="jpNewGame()" class="text-slate-400 hover:text-white text-xs font-bold">Nytt spel</button>
+      <button id="jp-fsbtn" onclick="jpToggleFullscreen()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-lg">⛶ Helskärm</button>
     </div>
 
-    <div class="start-grid">
-      <div class="panel">
-        <h2>Lag</h2>
-        <div class="row-inline">
-          <label for="teamCount" style="font-weight:700">Antal lag</label>
-          <select id="teamCount" class="select-inline" style="min-width:110px;font-size:20px"></select>
+    <p id="jp-turn" class="text-center font-bold px-4 pb-2"></p>
+
+    <div id="jp-board"></div>
+    <div id="jp-teams"></div>
+
+    <!-- Spelregler -->
+    <div id="jp-rules" class="hidden absolute inset-0 z-[55] items-center justify-center p-6" style="background:rgba(4,8,18,.94)">
+      <div class="bg-white rounded-2xl w-full max-w-lg p-6 max-h-[92%] overflow-y-auto">
+        <h2 class="font-bold text-2xl mb-4 text-center">Så funkar det</h2>
+        <ul class="space-y-2 text-sm text-slate-700 mb-4 list-disc pl-5 leading-snug">
+          <li><strong>Två omgångar.</strong> Först 4 kategorier med 100–500p. När brädet är tomt kommer en mellanskärm där du kan starta omgång 2 (nya kategorier, 600–1000p) eller avsluta spelet om tiden är slut.</li>
+          <li><strong>Fast turordning.</strong> Lagen väljer ruta i tur och ordning – Lag 1, Lag 2, Lag 3, Lag 1 igen. Ordningen ändras aldrig, oavsett om laget svarar rätt eller fel.</li>
+          <li><strong>Rätt svar ger poäng, inte turen.</strong> Ett lag kan alltså aldrig ta flera rutor i rad.</li>
+          <li><strong>Stöld ger inte turen.</strong> Svarar ett lag fel går frågan vidare till nästa lag för halva poängen. Det laget kan ta poängen – men väljer ändå inte nästa fråga. Rotationen rullar på som vanligt.</li>
+          <li><strong>Längre tid på svårare frågor.</strong> 100–300p ger 45 sekunder, 400–700p ger 60 och 800–1000p ger 75. Ett stulet försök har 20 sekunder, eftersom frågan redan är uppläst.</li>
+          <li>Laget säger sitt svar högt — du klickar på det alternativ de väljer.</li>
+          <li>Har alla lag svarat fel visas rätt svar automatiskt. Ingen får poäng.</li>
+          <li><strong>Du behöver inte kunna ämnet</strong> — spelet rättar själv och visar en förklaring du kan läsa upp.</li>
+        </ul>
+        <p id="jp-rules-start" class="text-center font-bold mb-4" style="font-size:clamp(.9rem,2.2vh,1.15rem)"></p>
+        <button onclick="jpHideRules()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold uppercase tracking-wide text-sm hover:bg-slate-700">Kör igång</button>
+      </div>
+    </div>
+
+    <!-- Frågemodal -->
+    <div id="jp-modal">
+      <div class="jp-card" id="jp-card">
+        <div class="flex items-center gap-3 mb-3">
+          <span id="jp-cat" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide text-white"></span>
+          <span id="jp-val" class="num font-bold text-slate-400"></span>
+          <span class="flex-1"></span>
+          <span id="jp-time" class="num text-sm font-bold text-slate-400">45</span>
         </div>
-        <div id="teamInputs"></div>
+        <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mb-4">
+          <div id="jp-bar" class="jp-bar h-full" style="width:100%"></div>
+        </div>
+
+        <div id="jp-answering-wrap" class="mb-3">
+          <span id="jp-answering" class="px-3 py-1 rounded-full text-xs font-bold text-white"></span>
+        </div>
+
+        <div id="jp-banner" class="hidden mb-3 text-center">
+          <p class="text-sm font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg py-2 px-3 inline-block"></p>
+        </div>
+
+        <p id="jp-q" class="font-bold text-slate-900 mb-4 leading-snug"></p>
+        <div id="jp-opts" class="grid gap-2 mb-3"></div>
+
+        <div id="jp-expl-wrap" class="hidden border-l-4 rounded-r-lg p-3 mb-3 text-sm text-slate-700">
+          <p class="font-bold text-[11px] uppercase tracking-wide mb-1" id="jp-expl-label">Förklaring</p>
+          <p id="jp-expl"></p>
+        </div>
+
+        <div id="jp-actions" class="flex justify-center gap-5 text-xs font-bold pt-2 border-t border-slate-100">
+          <button id="jp-reveal-btn" onclick="jpRevealAnswer()" class="text-orange-700">Visa svar</button>
+          <button id="jp-close-btn" onclick="jpCloseModal()" class="text-slate-400">Stäng</button>
+        </div>
       </div>
+    </div>
 
-      <div class="panel">
-        <h2>Kategorier</h2>
-        <p class="hint">Brädet visar bara valda kategorier. Välj minst 3.</p>
-        <div id="catChecks"></div>
+    <!-- Mellanskärm mellan omgångarna -->
+    <div id="jp-inter" class="hidden absolute inset-0 z-[58] items-center justify-center p-6" style="background:rgba(4,8,18,.94)">
+      <div class="text-center w-full max-w-md">
+        <p class="text-slate-400 text-xs uppercase tracking-[.25em] font-bold mb-4">Omgång 1 klar</p>
+        <div id="jp-inter-list" class="space-y-2 mb-5"></div>
+        <p id="jp-inter-next" class="font-bold mb-5" style="font-size:clamp(.9rem,2.2vh,1.15rem)"></p>
+        <div class="flex flex-col gap-3">
+          <button onclick="jpStartRound2()" class="bg-white text-slate-900 px-6 py-3 rounded-xl font-bold text-sm uppercase tracking-wide">Starta omgång 2 · 600–1000p</button>
+          <button onclick="jpShowEnd()" class="text-slate-400 hover:text-white text-xs font-bold">Avsluta spelet och visa slutställning</button>
+        </div>
       </div>
+    </div>
 
-      <div class="panel facit-panel">
-        <h2>Facit för spelledaren</h2>
-        <p>Läraren rättar lagens svar muntligt. Kan du inte ämnet: skriv ut facit innan lektionen och ha det framför dig.</p>
-        <p>Svaret visas också på skärmen när en fråga är avgjord.</p>
-        <button type="button" class="btn" id="btnPrint">Skriv ut facit</button>
+    <!-- Slutresultat -->
+    <div id="jp-end" class="hidden absolute inset-0 z-[60] items-center justify-center p-6" style="background:rgba(4,8,18,.94)">
+      <div class="text-center">
+        <p class="text-slate-400 text-xs uppercase tracking-[.25em] font-bold mb-4">Slutresultat</p>
+        <div id="jp-end-list" class="space-y-2 mb-6"></div>
+        <button onclick="jpNewGame()" class="bg-white text-slate-900 px-6 py-2.5 rounded-xl font-bold text-sm">Spela igen</button>
       </div>
     </div>
 
-    <p class="msg" id="startMsg" role="status" aria-live="polite"></p>
-    <div class="start-actions">
-      <button type="button" class="btn btn-primary btn-large" id="btnStart">Starta spelet</button>
-    </div>
-    <p class="designed">Designad av John</p>
   </div>
-</section>
 
-<!-- ======================= SPELBRÄDA ======================= -->
-<section id="view-game" hidden aria-labelledby="gameTitle">
-  <div class="topbar">
-    <div>
-      <h1 id="gameTitle"></h1>
-      <p class="sub"><span class="round-pill">Jeopardy</span><span id="gameSub"></span> · <span class="status" id="statusText"></span></p>
-      <p class="turn-text" id="turnText" aria-live="polite"></p>
-    </div>
-    <div class="tools">
-      <button type="button" class="btn" id="btnRules">Regler</button>
-      <button type="button" class="btn" id="btnFullscreen">Helskärm</button>
-      <button type="button" class="btn" id="btnEndGame">Avsluta spelet</button>
-    </div>
-  </div>
-  <div id="board" role="grid" aria-label="Spelbräda"></div>
-</section>
-
-<!-- ======================= MELLANSKÄRM ======================= -->
-<section id="view-inter" hidden aria-labelledby="interTitle">
-  <div class="end-wrap">
-    <h2 class="end-title" id="interTitle">Alla rutor är spelade</h2>
-    <p class="winner">Ställning just nu</p>
-    <ol class="ranking" id="interRanking"></ol>
-    <div class="end-actions">
-      <button type="button" class="btn btn-primary btn-large" id="btnToFinal">Till slutfrågan</button>
-      <button type="button" class="btn btn-large" id="btnInterEnd">Avsluta spelet och visa slutställning</button>
-    </div>
-  </div>
-</section>
-
-<!-- ======================= SLUTFRÅGA ======================= -->
-<section id="view-final" hidden aria-labelledby="finalTitle">
-  <div class="final-body">
-    <h2 class="final-title" id="finalTitle">Slutfråga</h2>
-    <p class="rule" id="finalRule"></p>
-    <p class="q" id="finalQ"></p>
-    <p class="instr" id="finalInstr">Varje lag skriver sitt svar på papper. Spelledaren visar svaret när alla är klara.</p>
-    <button type="button" class="btn btn-primary btn-large" id="btnFinalReveal">Visa svar <kbd>mellanslag</kbd></button>
-    <div id="finalAnswerWrap" hidden style="width:100%;max-width:1500px;display:flex;flex-direction:column;gap:20px;align-items:center">
-      <div class="answer"><p class="answer-label">Svar</p><p class="answer-text" id="finalA"></p></div>
-      <fieldset style="border:none;padding:0;margin:0;width:100%">
-        <legend class="instr" style="margin:0 auto 10px">Kryssa i de lag som hade rätt:</legend>
-        <div class="final-checks" id="finalChecks"></div>
-      </fieldset>
-      <button type="button" class="btn btn-primary btn-large" id="btnFinalScore">Dela ut poäng och visa resultat</button>
-    </div>
-  </div>
-</section>
-
-<!-- ======================= LAGRAD (bräda + slutfråga) ======================= -->
-<footer id="scoreArea" hidden>
-  <div id="scoreboard" aria-label="Poängtavla"></div>
-</footer>
-
-<!-- ======================= SLUTSKÄRM ======================= -->
-<section id="view-end" hidden aria-labelledby="endTitle">
-  <div class="end-wrap">
-    <h2 class="end-title" id="endTitle">Slutresultat</h2>
-    <p class="winner" id="winnerText"></p>
-    <ol class="ranking" id="ranking"></ol>
-    <div class="end-actions">
-      <button type="button" class="btn btn-primary btn-large" id="btnPlayAgain">Spela igen</button>
-      <button type="button" class="btn btn-large" id="btnNewStart">Ny start</button>
-    </div>
-    <p class="saved-note">"Spela igen" behåller lag och kategorier. "Ny start" går tillbaka till startskärmen.</p>
-  </div>
-</section>
-
-<!-- ======================= REGELRUTA ======================= -->
-<div id="rules" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle" tabindex="-1">
-  <div class="ov-card rules-card">
-    <h2 id="rulesTitle">Så funkar det</h2>
-    <ul class="rules-list">
-      <li><b>En omgång och en slutfråga.</b> Först brädet (100–500p). När alla rutor är spelade kommer en mellanskärm där ni kan gå till slutfrågan eller avsluta spelet om tiden är slut.</li>
-      <li><b>Fast turordning.</b> Lagen väljer ruta i tur och ordning, till exempel Lag 1, Lag 2, Lag 3, Lag 1 igen. Ordningen ändras aldrig, oavsett om laget svarar rätt eller fel. Startlaget lottas.</li>
-      <li><b>Rätt svar ger poäng, inte turen.</b> Ett lag kan alltså aldrig ta flera rutor i rad.</li>
-      <li><b>Stöld ger inte turen.</b> Svarar ett lag fel, eller tar tiden slut, går frågan vidare till nästa lag för halva poängen. Laget kan ta poängen, men väljer ändå inte nästa fråga.</li>
-      <li><b>Längre tid på svårare frågor.</b> 100–300p ger 45 sekunder och 400–500p ger 60 sekunder. Ett stöldförsök har 20 sekunder, eftersom frågan redan är läst.</li>
-      <li><b>Laget säger sitt svar högt.</b> Spelledaren klickar Rätt (tangent R) eller Fel (tangent F). Har alla lag svarat fel visas svaret, och ingen får poäng.</li>
-      <li><b>Kan du inte ämnet?</b> Använd det utskrivna facit, eller tryck Visa svar (mellanslag) om ni fastnar. Då visas svaret och ingen får poäng.</li>
-    </ul>
-    <div class="act-row"><button type="button" class="btn btn-primary btn-large" id="btnRulesClose">Kör igång</button></div>
-  </div>
+  <footer class="mt-16 text-center border-t border-slate-200 pt-8">
+    <p class="text-slate-400 text-xs uppercase tracking-[0.2em] font-black italic">Designad av John</p>
+  </footer>
 </div>
-
-<!-- ======================= FRÅGEKORT ======================= -->
-<div id="overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ovMeta" tabindex="-1">
- <div class="ov-card" id="ovCard">
-  <div class="ov-top">
-    <p class="ov-meta" id="ovMeta"></p>
-    <div class="timer" id="ovTimer" aria-live="off">
-      <div class="timer-track" aria-hidden="true"><div class="timer-fill" id="ovTimerFill"></div></div>
-      <span id="ovTimerText"></span>
-    </div>
-    <button type="button" class="btn" id="ovClose">Stäng <kbd>Esc</kbd></button>
-  </div>
-
-  <div class="ov-body">
-    <div class="ov-inner">
-      <p class="steal-note" id="ovSteal" hidden></p>
-      <p class="q" id="ovQ"></p>
-      <div class="answer" id="ovAnswer" hidden>
-        <p class="answer-label">Svar</p>
-        <p class="answer-text" id="ovA"></p>
-      </div>
-      <p class="banner" id="ovBanner" hidden></p>
-    </div>
-  </div>
-
-  <div class="ov-actions">
-    <div class="act-row" id="ovJudge">
-      <button type="button" class="btn btn-ok btn-large" id="ovRight">Rätt <kbd>R</kbd></button>
-      <button type="button" class="btn btn-no btn-large" id="ovWrong">Fel <kbd>F</kbd></button>
-      <button type="button" class="btn btn-no btn-large" id="ovReveal">Visa svar <kbd>mellanslag</kbd></button>
-    </div>
-    <div class="act-row" id="ovDoneRow" hidden>
-      <button type="button" class="btn btn-primary btn-large" id="ovDone">Tillbaka till brädet <kbd>Enter</kbd></button>
-    </div>
-    <p class="keys-help" id="ovKeysHelp"></p>
-  </div>
- </div>
-</div>
-
-<!-- ======================= FACIT (bara vid utskrift) ======================= -->
-<section id="facit" aria-hidden="true"></section>
 
 <script>
+// ════════════════════════════════════════════════════════════
+// TILLBAKA-NAVIGERING
+// ════════════════════════════════════════════════════════════
 function smartBack(e) {
   if (e) e.preventDefault();
-  try {
-    if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
-      history.back();
-      return;
-    }
-  } catch (err) {}
-  window.location.href = 'sh1a2_samhallsekonomi.html';
-}
-
-(function () {
-  'use strict';
-
-  /* ---------------- Konstanter ---------------- */
-  var DATA = JEOPARDY_DATA;
-  var CATS = DATA.kategorier;
-  var MIN_TEAMS = 2, MAX_TEAMS = 4, DEFAULT_TEAMS = 3, MIN_CATS = 3;
-  var STEAL_TIME = 20, FINAL_MIN = 500;
-
-  /* Färger enligt Jeopardy-standarden i claude.md. Kategorifärg följer
-     kategorins plats i JEOPARDY_DATA; lagfärgerna är fasta och frikopplade. */
-  var CAT_COLORS = ['#06b6d4', '#a855f7', '#f59e0b', '#f43f5e', '#34d399', '#818cf8', '#fb923c', '#e879f9'];
-  var TEAM_COLORS = ['#06b6d4', '#a855f7', '#f59e0b', '#f43f5e'];
-  function catColor(c) { return CAT_COLORS[c % CAT_COLORS.length]; }
-  function teamColor(i) { return TEAM_COLORS[i % TEAM_COLORS.length]; }
-  function rgbOf(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255); }
-  function catVars(c) { return '--c:' + catColor(c) + ';--rgb:' + rgbOf(catColor(c)) + ';'; }
-
-  var $ = function (id) { return document.getElementById(id); };
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (ch) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
-    });
-  }
-  function fmt(n) {
-    var abs = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return (n < 0 ? '−' : '') + abs;
-  }
-  function signed(n) { return (n > 0 ? '+' : '') + fmt(n); }
-  function cellKey(c, r) { return c + '-' + r; }
-
-  /* Tid skalad efter frågans ursprungliga värde (standard v2). */
-  function baseTime(v) { return v <= 300 ? 45 : (v <= 700 ? 60 : 75); }
-  /* Halverande poängstege: 500 → 250 → 100 → 50 (nedåt till närmaste 50, minst 50). */
-  function lowerValue(v) { return Math.max(50, Math.floor(Math.floor(v / 2) / 50) * 50); }
-
-  /* ---------------- Tillstånd (sparas inte mellan lektioner) ---------------- */
-  var state = null;
-  var ov = null;
-  var timerId = null;
-  var rulesOpen = false;
-
-  /* ================= STARTSKÄRM ================= */
-  var typedNames = [];
-
-  function initStart() {
-    $('startKicker').textContent = DATA.undertitel + ' · Spel';
-    $('startTitle').textContent = 'Jeopardy – ' + DATA.titel;
-    document.title = 'Jeopardy – ' + DATA.titel;
-
-    var sel = $('teamCount');
-    for (var n = MIN_TEAMS; n <= MAX_TEAMS; n++) {
-      var o = document.createElement('option');
-      o.value = n; o.textContent = n + ' lag';
-      sel.appendChild(o);
-    }
-    sel.addEventListener('change', function () { captureNames(); renderTeamInputs(+sel.value); });
-
-    $('catChecks').innerHTML = CATS.map(function (c, i) {
-      return '<label class="check"><input type="checkbox" class="cat-check" value="' + i + '" checked>' +
-             '<span><span class="cat-dot" style="background:' + catColor(i) + '"></span>' + esc(c.namn) + '</span></label>';
-    }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('.cat-check'), function (cb) {
-      cb.addEventListener('change', validateStart);
-    });
-    $('btnStart').addEventListener('click', startFromForm);
-    $('btnPrint').addEventListener('click', function () { try { window.print(); } catch (e) {} });
-    renderFacit();
-  }
-
-  function setStartForm(names, activeCats) {
-    typedNames = names.slice();
-    $('teamCount').value = names.length;
-    renderTeamInputs(names.length);
-    Array.prototype.forEach.call(document.querySelectorAll('.cat-check'), function (cb) {
-      cb.checked = activeCats.indexOf(+cb.value) !== -1;
-    });
-    validateStart();
-  }
-
-  function captureNames() {
-    Array.prototype.forEach.call(document.querySelectorAll('.team-input'), function (inp, i) {
-      typedNames[i] = inp.value;
-    });
-  }
-
-  function renderTeamInputs(count) {
-    var html = '';
-    for (var i = 0; i < count; i++) {
-      html += '<div class="field"><label for="teamName' + i + '">Lag ' + (i + 1) + '</label>' +
-              '<input type="text" class="team-input" id="teamName' + i + '" maxlength="24" ' +
-              'placeholder="Lag ' + (i + 1) + '" value="' + esc(typedNames[i] || '') + '" autocomplete="off"></div>';
-    }
-    $('teamInputs').innerHTML = html;
-  }
-
-  function selectedCats() {
-    var out = [];
-    Array.prototype.forEach.call(document.querySelectorAll('.cat-check'), function (cb) {
-      if (cb.checked) out.push(+cb.value);
-    });
-    return out;
-  }
-
-  function validateStart() {
-    var n = selectedCats().length;
-    var ok = n >= MIN_CATS;
-    $('btnStart').disabled = !ok;
-    $('startMsg').textContent = ok ? '' : 'Välj minst ' + MIN_CATS + ' kategorier för att kunna starta (nu: ' + n + ').';
-    return ok;
-  }
-
-  function startFromForm() {
-    if (!validateStart()) return;
-    captureNames();
-    var count = +$('teamCount').value;
-    var names = [];
-    for (var i = 0; i < count; i++) {
-      var v = (typedNames[i] || '').trim();
-      names.push(v || ('Lag ' + (i + 1)));
-    }
-    newGame(names, selectedCats());
-  }
-
-  function newGame(names, activeCats) {
-    state = {
-      phase: 'board',
-      teams: names.map(function (n) { return { name: n, score: 0, last: null }; }),
-      activeCats: activeCats.slice(),
-      used: {},
-      turn: Math.floor(Math.random() * names.length),   // slumpat startlag
-      final: { points: null, revealed: false, done: false }
-    };
-    showPhase();
-    showRules();
-  }
-
-  /* ---------------- Facit för utskrift ---------------- */
-  function renderFacit() {
-    var html = '<h1>Facit – ' + esc(DATA.titel) + ' (' + esc(DATA.undertitel) + ')</h1>';
-    CATS.forEach(function (c) {
-      html += '<h2>' + esc(c.namn) + '</h2><table><tr><th style="width:9%">Poäng</th><th style="width:45%">Fråga</th><th>Svar</th></tr>';
-      c.fragor.forEach(function (q) {
-        html += '<tr><td>' + q.poang + '</td><td>' + esc(q.fraga) + '</td><td>' + esc(q.svar) + '</td></tr>';
-      });
-      html += '</table>';
-    });
-    html += '<h2>Slutfråga</h2><table><tr><th style="width:50%">Fråga</th><th>Svar</th></tr><tr><td>' +
-            esc(DATA.slutfraga.fraga) + '</td><td>' + esc(DATA.slutfraga.svar) + '</td></tr></table>';
-    $('facit').innerHTML = html;
-  }
-
-  /* ================= FASER ================= */
-  function showPhase() {
-    var p = state ? state.phase : 'start';
-    $('view-start').hidden = p !== 'start';
-    $('view-game').hidden = p !== 'board';
-    $('view-inter').hidden = p !== 'inter';
-    $('view-final').hidden = p !== 'final';
-    $('view-end').hidden = p !== 'end';
-    $('scoreArea').hidden = !(p === 'board' || p === 'final');
-    document.body.classList.toggle('layout-game', p === 'board');
-    document.body.classList.toggle('layout-final', p === 'final');
-    document.body.classList.toggle('layout-end', p === 'end' || p === 'inter');
-    if (p === 'board') { renderBoard(); renderScores(); }
-    if (p === 'inter') { renderRanking($('interRanking'), false); }
-    if (p === 'final') { renderFinal(); renderScores(); }
-    if (p === 'end') { renderEnd(); }
-    window.scrollTo(0, 0);
-  }
-
-  /* ---------------- Regelruta ---------------- */
-  function showRules() {
-    rulesOpen = true;
-    $('rules').hidden = false;
-    $('btnRulesClose').focus();
-  }
-  function hideRules() {
-    rulesOpen = false;
-    $('rules').hidden = true;
-    var first = document.querySelector('#board .cell:not(.used)');
-    if (first) first.focus();
-  }
-
-  /* ================= BRÄDA ================= */
-  function boardRows() {
-    return state.activeCats.reduce(function (m, c) { return Math.max(m, CATS[c].fragor.length); }, 0);
-  }
-  function totalCells() {
-    return state.activeCats.reduce(function (s, c) { return s + CATS[c].fragor.length; }, 0);
-  }
-  function usedCells() {
-    var n = 0;
-    state.activeCats.forEach(function (c) {
-      CATS[c].fragor.forEach(function (_, r) { if (state.used[cellKey(c, r)]) n++; });
-    });
-    return n;
-  }
-
-  function renderBoard() {
-    $('gameTitle').textContent = DATA.titel;
-    $('gameSub').textContent = DATA.undertitel;
-    var t = state.teams[state.turn];
-    $('turnText').style.setProperty('--tc', teamColor(state.turn));
-    $('turnText').textContent = t.name + ' väljer nästa fråga';
-
-    var board = $('board');
-    var cats = state.activeCats;
-    var rows = boardRows();
-    board.style.gridTemplateColumns = 'repeat(' + cats.length + ', minmax(0, 1fr))';
-    board.style.gridTemplateRows = 'auto repeat(' + rows + ', minmax(0, 1fr))';
-
-    var html = '';
-    cats.forEach(function (c) {
-      html += '<div class="cat-head" role="columnheader" style="' + catVars(c) + '">' + esc(CATS[c].namn) + '</div>';
-    });
-    // Högsta värdet överst, lägsta nederst (standard v2).
-    for (var r = rows - 1; r >= 0; r--) {
-      cats.forEach(function (c) {
-        var q = CATS[c].fragor[r];
-        if (!q) { html += '<div></div>'; return; }
-        var used = !!state.used[cellKey(c, r)];
-        if (used) {
-          html += '<button type="button" class="cell used" style="' + catVars(c) + '" disabled data-c="' + c + '" data-r="' + r + '" aria-label="' + esc(CATS[c].namn) + ', ' + q.poang + ' poäng, klar">' +
-                  '<span class="pts">' + q.poang + '</span><span class="done">Klar</span></button>';
-        } else {
-          html += '<button type="button" class="cell" style="' + catVars(c) + '" data-c="' + c + '" data-r="' + r + '" aria-label="' + esc(CATS[c].namn) + ', ' + q.poang + ' poäng">' +
-                  '<span class="pts">' + q.poang + '</span></button>';
-        }
-      });
-    }
-    board.innerHTML = html;
-
-    var total = totalCells(), used = usedCells();
-    $('statusText').textContent = 'Rutor kvar: ' + (total - used) + ' av ' + total;
-  }
-
-  /* ================= LAGRAD ================= */
-  function renderScores() {
-    var sb = $('scoreboard');
-    sb.style.gridTemplateColumns = 'repeat(' + state.teams.length + ', minmax(0, 1fr))';
-    sb.innerHTML = state.teams.map(function (t, i) {
-      var cur = state.turn === i;
-      return '<div class="team' + (cur ? ' is-current' : '') + '" style="--tc:' + teamColor(i) + '">' +
-        '<div class="team-top">' +
-          '<span class="team-name">' + (i + 1) + '. ' + esc(t.name) + '</span>' +
-          (cur ? '<span class="badge">Väljer nu</span>' : '') +
-        '</div>' +
-        '<div class="team-mid"><span class="team-score" aria-label="Poäng">' + fmt(t.score) + '</span>' +
-          '<span class="team-last">' + (t.last !== null ? 'Senast: ' + signed(t.last) : '') + '</span></div>' +
-        '<div class="team-adj">' +
-          '<button type="button" data-adj="100" data-i="' + i + '" aria-label="Lägg till 100 poäng för ' + esc(t.name) + '">+100</button>' +
-          '<button type="button" data-adj="-100" data-i="' + i + '" aria-label="Dra av 100 poäng för ' + esc(t.name) + '">−100</button>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  function addPoints(i, d) {
-    state.teams[i].score += d;
-    state.teams[i].last = d;
-  }
-
-  /* ================= FRÅGEKORT ================= */
-  function openCell(c, r) {
-    if (!state || state.phase !== 'board' || ov || rulesOpen) return;
-    var key = cellKey(c, r);
-    if (state.used[key]) return;
-    var q = CATS[c].fragor[r];
-    ov = {
-      c: c, r: r, key: key, q: q,
-      base: q.poang, value: q.poang,
-      chooser: state.turn, answering: state.turn,
-      failed: [], resolved: false, winner: null, touched: false,
-      returnFocus: document.activeElement
-    };
-    $('ovCard').setAttribute('style', catVars(c));
-    $('ovQ').textContent = q.fraga;
-    $('ovA').textContent = q.svar;
-    $('ovAnswer').hidden = true;
-    $('ovBanner').hidden = true;
-    $('ovSteal').hidden = true;
-    $('ovJudge').hidden = false;
-    $('ovDoneRow').hidden = true;
-    $('overlay').hidden = false;
-    renderAsking();
-    startTimer(baseTime(ov.base));
-    $('overlay').focus();
-  }
-
-  function renderAsking() {
-    var t = state.teams[ov.answering];
-    $('ovMeta').innerHTML = '<span class="ov-cat">' + esc(CATS[ov.c].namn) + '</span>' +
-      '<span class="ov-val">' + fmt(ov.value) + ' poäng</span>' +
-      (ov.resolved ? '' : '<span class="answering" style="--tc:' + teamColor(ov.answering) + '">Svarar: ' + esc(t.name) + '</span>');
-    if (ov.failed.length && !ov.resolved) {
-      $('ovSteal').hidden = false;
-      $('ovSteal').textContent = 'Stöldförsök: ' + t.name + ' kan ta ' + fmt(ov.value) + ' poäng (' + STEAL_TIME + ' sekunder).';
-    } else {
-      $('ovSteal').hidden = true;
-    }
-    $('ovKeysHelp').textContent = ov.resolved
-      ? 'Enter, mellanslag eller Esc går tillbaka till brädet.'
-      : 'Laget svarar högt. R = Rätt, F = Fel, mellanslag = Visa svar utan poäng.';
-  }
-
-  function nextAnswerer() {
-    var n = state.teams.length;
-    for (var k = 1; k < n; k++) {
-      var idx = (ov.answering + k) % n;
-      if (ov.failed.indexOf(idx) === -1) return idx;
-    }
-    return null;
-  }
-
-  function judgeRight() {
-    if (!ov || ov.resolved) return;
-    ov.touched = true;
-    addPoints(ov.answering, ov.value);
-    ov.winner = ov.answering;
-    resolve('right');
-  }
-
-  function judgeWrong(timedOut) {
-    if (!ov || ov.resolved) return;
-    ov.touched = true;
-    ov.failed.push(ov.answering);
-    var next = nextAnswerer();
-    if (next === null) { ov.winner = null; resolve('allwrong'); return; }
-    ov.answering = next;
-    ov.value = lowerValue(ov.value);
-    renderAsking();
-    startTimer(STEAL_TIME);
-    $('overlay').focus();
-  }
-
-  function revealAnswer() {
-    if (!ov || ov.resolved) return;
-    ov.touched = true;
-    ov.winner = null;
-    resolve('reveal');
-  }
-
-  function resolve(how) {
-    ov.resolved = true;
-    state.used[ov.key] = true;
-    stopTimer();
-    $('ovTimer').hidden = true;
-    $('ovAnswer').hidden = false;
-    $('ovJudge').hidden = true;
-    $('ovDoneRow').hidden = false;
-
-    var nextChooser = (ov.chooser + 1) % state.teams.length;
-    var nextText = state.teams[nextChooser].name + ' väljer nästa fråga.';
-    var b = $('ovBanner');
-    if (how === 'right') {
-      b.textContent = 'Rätt! ' + state.teams[ov.winner].name + ' får ' + fmt(ov.value) + ' poäng. ' + nextText;
-      b.style.setProperty('--tc', teamColor(ov.winner));
-    } else if (how === 'allwrong') {
-      b.textContent = 'Alla lag svarade fel. Ingen får poäng. ' + nextText;
-      b.style.removeProperty('--tc');
-    } else {
-      b.textContent = 'Svaret visas. Ingen får poäng. ' + nextText;
-      b.style.removeProperty('--tc');
-    }
-    b.hidden = false;
-    renderAsking();
-    renderScores();
-    $('ovDone').focus();
-  }
-
-  function onEscape() {
-    if (!ov) return;
-    if (ov.resolved) { closeModal(); return; }
-    if (!ov.touched) { cancelModal(); return; }   // inget hänt än: rutan förblir öppen
-    revealAnswer();
-  }
-
-  function cancelModal() {
-    stopTimer();
-    var rf = ov.returnFocus;
-    ov = null;
-    $('overlay').hidden = true;
-    if (rf && document.body.contains(rf)) rf.focus();
-  }
-
-  function closeModal() {
-    if (!ov || !ov.resolved) return;
-    stopTimer();
-    state.turn = (ov.chooser + 1) % state.teams.length;   // strikt rotation – enda stället som byter tur
-    ov = null;
-    $('overlay').hidden = true;
-    if (usedCells() >= totalCells()) {
-      state.phase = 'inter';
-      showPhase();
-      $('btnToFinal').focus();
-      return;
-    }
-    renderBoard();
-    renderScores();
-    var first = document.querySelector('#board .cell:not(.used)');
-    if (first) first.focus();
-  }
-
-  /* ---------------- Timer ---------------- */
-  function startTimer(sec) {
-    stopTimer();
-    var endAt = Date.now() + sec * 1000;
-    $('ovTimer').hidden = false;
-    var tick = function () {
-      var leftMs = Math.max(0, endAt - Date.now());
-      var left = Math.ceil(leftMs / 1000);
-      var low = left <= 10;
-      $('ovTimerFill').style.width = (leftMs / (sec * 1000) * 100) + '%';
-      $('ovTimerFill').classList.toggle('low', low);
-      $('ovTimer').classList.toggle('low', low);
-      $('ovTimerText').textContent = left + ' s';
-      if (leftMs <= 0) {
-        stopTimer();
-        $('ovTimerText').textContent = 'Tiden är ute';
-        judgeWrong(true);
-      }
-    };
-    tick();
-    timerId = setInterval(tick, 250);
-  }
-  function stopTimer() {
-    if (timerId) { clearInterval(timerId); timerId = null; }
-  }
-
-  /* ================= SLUTFRÅGA ================= */
-  function goFinal() {
-    if (state.final.points === null) {
-      var leader = Math.max.apply(null, state.teams.map(function (t) { return t.score; }));
-      state.final.points = Math.max(FINAL_MIN, Math.ceil(Math.max(0, leader) / 2 / 100) * 100);
-    }
-    state.phase = 'final';
-    showPhase();
-  }
-
-  function renderFinal() {
-    var f = state.final;
-    $('finalRule').textContent = 'Regel: rätt svar ger hälften av det ledande lagets poäng, dock minst ' + fmt(FINAL_MIN) +
-      '. Nu: ' + fmt(f.points) + ' poäng. Fel svar ger 0.';
-    $('finalQ').textContent = DATA.slutfraga.fraga;
-    $('finalA').textContent = DATA.slutfraga.svar;
-    $('btnFinalReveal').hidden = !!f.revealed;
-    $('finalInstr').hidden = !!f.revealed;
-    $('finalAnswerWrap').hidden = !f.revealed;
-    $('finalChecks').innerHTML = state.teams.map(function (t, i) {
-      return '<label class="check"><input type="checkbox" class="final-check" value="' + i + '">' +
-             '<span>' + esc(t.name) + ' hade rätt</span></label>';
-    }).join('');
-  }
-
-  function finalReveal() {
-    if (state.phase !== 'final' || state.final.revealed) return;
-    state.final.revealed = true;
-    renderFinal();
-    var first = document.querySelector('.final-check');
-    if (first) first.focus();
-  }
-
-  function finalScore() {
-    if (state.final.done) return;
-    Array.prototype.forEach.call(document.querySelectorAll('.final-check'), function (cb) {
-      if (cb.checked) addPoints(+cb.value, state.final.points);
-    });
-    state.final.done = true;
-    goEnd();
-  }
-
-  /* ================= SLUTSKÄRM ================= */
-  function goEnd() {
-    if (ov) { stopTimer(); ov = null; $('overlay').hidden = true; }
-    state.phase = 'end';
-    showPhase();
-  }
-
-  function sortedTeams() {
-    return state.teams.map(function (t, i) { return { t: t, i: i }; })
-      .sort(function (a, b) { return b.t.score - a.t.score || a.i - b.i; });
-  }
-
-  function renderRanking(el, markWinner) {
-    var order = sortedTeams();
-    var top = order[0].t.score;
-    var rank = 0, prev = null;
-    el.innerHTML = order.map(function (o, idx) {
-      if (o.t.score !== prev) { rank = idx + 1; prev = o.t.score; }
-      var isWin = markWinner && o.t.score === top;
-      return '<li class="' + (isWin ? 'first' : '') + '" style="--tc:' + teamColor(o.i) + '">' +
-        '<span class="rank">' + rank + '.</span>' +
-        '<span class="r-name">' + (isWin ? '<small>Vinnare</small>' : '') + esc(o.t.name) + '</span>' +
-        '<span class="r-score">' + fmt(o.t.score) + ' p</span></li>';
-    }).join('');
-  }
-
-  function renderEnd() {
-    var order = sortedTeams();
-    var top = order[0].t.score;
-    var winners = order.filter(function (o) { return o.t.score === top; }).map(function (o) { return o.t.name; });
-    $('winnerText').textContent = winners.length === 1
-      ? 'Vinnare: ' + winners[0]
-      : 'Delad seger: ' + winners.slice(0, -1).join(', ') + ' och ' + winners[winners.length - 1];
-    renderRanking($('ranking'), true);
-    $('btnPlayAgain').focus();
-  }
-
-  function playAgain() {
-    newGame(state.teams.map(function (t) { return t.name; }), state.activeCats);
-  }
-
-  function newStart() {
-    state = null;
-    typedNames = [];
-    setStartForm(['', '', ''], CATS.map(function (_, i) { return i; }));
-    showPhase();
-  }
-
-  /* ================= HÄNDELSER ================= */
-  function bind() {
-    $('board').addEventListener('click', function (e) {
-      var b = e.target.closest('.cell');
-      if (!b || b.disabled || b.classList.contains('used')) return;
-      openCell(+b.getAttribute('data-c'), +b.getAttribute('data-r'));
-    });
-    $('scoreboard').addEventListener('click', function (e) {
-      var adj = e.target.closest('[data-adj]');
-      if (!adj) return;
-      addPoints(+adj.getAttribute('data-i'), +adj.getAttribute('data-adj'));
-      renderScores();
-    });
-
-    $('btnRules').addEventListener('click', showRules);
-    $('btnRulesClose').addEventListener('click', hideRules);
-    $('btnFullscreen').addEventListener('click', toggleFullscreen);
-    document.addEventListener('fullscreenchange', function () {
-      $('btnFullscreen').textContent = document.fullscreenElement ? 'Lämna helskärm' : 'Helskärm';
-    });
-    $('btnEndGame').addEventListener('click', function () {
-      var ok = true;
-      try { ok = window.confirm('Avsluta spelet och visa slutställningen?'); } catch (e) {}
-      if (ok) goEnd();
-    });
-
-    $('ovRight').addEventListener('click', judgeRight);
-    $('ovWrong').addEventListener('click', function () { judgeWrong(false); });
-    $('ovReveal').addEventListener('click', revealAnswer);
-    $('ovDone').addEventListener('click', closeModal);
-    $('ovClose').addEventListener('click', onEscape);
-
-    $('btnToFinal').addEventListener('click', goFinal);
-    $('btnInterEnd').addEventListener('click', goEnd);
-    $('btnFinalReveal').addEventListener('click', finalReveal);
-    $('btnFinalScore').addEventListener('click', finalScore);
-    $('btnPlayAgain').addEventListener('click', playAgain);
-    $('btnNewStart').addEventListener('click', newStart);
-
-    document.addEventListener('keydown', onKey);
-  }
-
-  function isTyping(el) {
-    if (!el) return false;
-    var tag = el.tagName;
-    return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
-  }
-
-  function onKey(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    var space = e.key === ' ' || e.code === 'Space';
-    var k = (e.key || '').toLowerCase();
-
-    if (rulesOpen) {
-      if (e.key === 'Escape' || e.key === 'Enter' || space) { e.preventDefault(); hideRules(); }
-      return;
-    }
-    if (ov) {
-      if (e.key === 'Escape') { e.preventDefault(); onEscape(); return; }
-      if (ov.resolved) {
-        if (e.key === 'Enter' || space) { e.preventDefault(); closeModal(); }
+  var ref = document.referrer;
+  if (ref) {
+    try {
+      if (new URL(ref).origin === window.location.origin) {
+        history.back();
         return;
       }
-      if (space) { e.preventDefault(); revealAnswer(); return; }
-      if (k === 'r') { e.preventDefault(); judgeRight(); return; }
-      if (k === 'f') { e.preventDefault(); judgeWrong(false); return; }
-      return;
-    }
-    if (state && state.phase === 'final' && !state.final.revealed && space && !isTyping(e.target)) {
-      e.preventDefault();
-      finalReveal();
-    }
+    } catch (err) {}
   }
-
-  function toggleFullscreen() {
-    try {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
-    } catch (e) {}
-  }
-
-  /* ================= START ================= */
-  initStart();
-  setStartForm(['', '', ''], CATS.map(function (_, i) { return i; }));
-  bind();
-  showPhase();
-})();
+  window.location.href = 'sh1a2_samhallsekonomi.html';
+}
 </script>
+
+<script>
+/* ════════ DATA ════════ */
+
+/* Lagfärgerna är fasta genom hela spelet och frikopplade från
+   kategorifärgerna – annars skulle lagen byta färg i omgång 2. */
+const JP_TEAM_COLORS = ['#06b6d4','#a855f7','#f59e0b','#f43f5e'];
+
+/* Tid i sekunder när en fråga går vidare till nästa lag. Kortare,
+   eftersom frågan redan är uppläst. */
+const JP_STEAL_TIME = 20;
+
+/* Frågorna bygger på sh1a2_samhallsekonomi_ekonomiskpolitik_quiz.html
+   ("quiz N" = quizets fråga N), Johns egna jeopardyfrågor för kapitlet
+   ("egen") och Ekonomisk_politik_material.md ("NY" = finns inte i quizet).
+   Svarsalternativen är medvetet korta så att de går att läsa från sista
+   bänkraden. Inga aktuella siffror (ränta, inflation, arbetslöshet). */
+const JP_ROUNDS = [
+{
+  label:'Omgång 1 · 100–500p',
+  cats:[
+  { name:'Tillväxt', color:'#06b6d4', rgb:'6,182,212', qs:[
+    // quiz 1 / egen
+    { v:100, q:'Vad jämför man mellan olika år för att se hur stor den ekonomiska tillväxten är?',
+      opts:['Folkmängden','BNP','Exporten','Arbetslösheten'],
+      correct:1, expl:'Tillväxten är BNP:s förändring i procent från ett år till nästa. Växer BNP från 100 till 103 är tillväxten 3 %.', src:'Tillväxt och konjunkturer' },
+    // egen
+    { v:200, q:'Vad står förkortningen BNP för?',
+      opts:['Bruttonationalprodukt','Budgetnationalplan','Bruttonationalpris','Basnationalprodukt'],
+      correct:0, expl:'BNP är bruttonationalprodukten: värdet av alla varor och tjänster som produceras i ett land under ett år.', src:'Tillväxt och konjunkturer' },
+    // quiz 6 / egen
+    { v:300, q:'Vilka är de två sätten att öka produktionen i ett land?',
+      opts:['Sänka skatter eller höja bidrag','Öka exporten eller minska importen','Fler resurser eller effektivare resurser','Höja eller sänka styrräntan'],
+      correct:2, expl:'Antingen ökar man mängden råvaror, arbete och kapital – eller så använder man dem effektivare, alltså ökar produktiviteten.', src:'Tillväxtens drivkrafter' },
+    // quiz 7 / egen
+    { v:400, q:'Vad betyder det att produktiviteten ökar?',
+      opts:['Mer produktion med samma insats','Fler anställda på samma arbetsplats','Lägre priser på samma varor','Högre löner för samma arbete'],
+      correct:0, expl:'Ökad produktivitet betyder att man med samma insats av arbete, råvaror och kapital får fram fler varor och tjänster.', src:'Tillväxtens drivkrafter' },
+    // quiz 9 / egen
+    { v:500, q:'Lagar, myndigheter och fungerande konkurrens gör att människor och företag vågar satsa. Vad kallas de?',
+      opts:['Investeringar','Innovationer','Institutioner','Infrastruktur'],
+      correct:2, expl:'Institutioner är spelreglerna runt ekonomin: lagar, myndigheter och traditioner. Tillsammans med investeringar och innovationer driver de tillväxten.', src:'Tillväxtens drivkrafter' }
+  ]},
+  { name:'Konjunkturer', color:'#a855f7', rgb:'168,85,247', qs:[
+    // quiz 2 / egen
+    { v:100, q:'Vad kallas ekonomins upp- och nedgångar över tid?',
+      opts:['Konjunkturer','Recessioner','Tillväxttrender','Budgetcykler'],
+      correct:0, expl:'Vågrörelserna kallas konjunkturer. De rör sig kring tillväxttrenden, och en cykel brukar vara omkring fem år.', src:'Tillväxt och konjunkturer' },
+    // quiz 3 / egen
+    { v:200, q:'Hög efterfrågan, ökande produktion och låg arbetslöshet. Vilket konjunkturläge är det?',
+      opts:['Lågkonjunktur','Högkonjunktur','Deflation','Budgetunderskott'],
+      correct:1, expl:'I en högkonjunktur finns mycket pengar i omlopp. Företagen ökar produktionen och anställer fler, och inkomsterna stiger.', src:'Högkonjunktur' },
+    // quiz 5 / egen
+    { v:300, q:'Vad händer med arbetslösheten i en lågkonjunktur, och varför?',
+      opts:['Den ökar – företagen säljer mindre','Den minskar – lönerna sjunker','Den ökar – räntorna stiger','Den minskar – staten anställer fler'],
+      correct:0, expl:'Efterfrågan minskar, så företagen får mindre att göra och säger upp anställda. Arbetslösheten ökar.', src:'Lågkonjunktur' },
+    // quiz 4 / egen
+    { v:400, q:'Efterfrågan blir större än vad företagen hinner producera, och priserna stiger för snabbt. Vad kallas det?',
+      opts:['Ond cirkel','Överhettning','Kontracyklisk politik','Tillväxttrend'],
+      correct:1, expl:'Ekonomin är överhettad. Företagen hinner inte med och höjer priserna, vilket till slut mattar av högkonjunkturen.', src:'Högkonjunktur' },
+    // quiz 24 / egen
+    { v:500, q:'Hushållen börjar konsumera mindre. Vilken kedja leder till att arbetslösheten stiger?',
+      opts:['Efterfrågan sjunker → försäljningen minskar → uppsägningar','Priserna stiger → vinsterna ökar → uppsägningar','Räntan sjunker → lånen ökar → uppsägningar','Exporten ökar → importen minskar → uppsägningar'],
+      correct:0, expl:'Mindre konsumtion ger lägre efterfrågan. Företagen säljer mindre, minskar produktionen och säger upp personal – och fler blir arbetslösa.', src:'Lågkonjunktur' }
+  ]},
+  { name:'Offentliga sektorn', color:'#f59e0b', rgb:'245,158,11', qs:[
+    // quiz 13
+    { v:100, q:'Vilka tre delar består den offentliga sektorn av?',
+      opts:['Riksdag, regering och myndigheter','Stat, regioner och kommuner','Banker, företag och hushåll','Stat, näringsliv och kooperation'],
+      correct:1, expl:'Staten sköter frågor för hela landet, regionerna frågor inom en region och kommunerna det som ligger närmast medborgarna.', src:'Offentliga sektorn' },
+    // quiz 14
+    { v:200, q:'Försvaret och polisen är till för alla, oavsett om man använder dem. Vad kallas sådana tjänster?',
+      opts:['Individuella nyttigheter','Transfereringar','Kollektiva nyttigheter','Punktskatter'],
+      correct:2, expl:'Kollektiva nyttigheter, som försvar, polis och domstolar, är till för alla oavsett om man utnyttjar dem eller inte.', src:'Offentliga sektorn' },
+    // NY – individuella nyttigheter
+    { v:300, q:'Skola, vård och omsorg riktar sig till personliga behov. Vad kallas sådana tjänster?',
+      opts:['Kollektiva nyttigheter','Individuella nyttigheter','Konsumtionsskatter','Institutioner'],
+      correct:1, expl:'Tjänster som riktar sig till personliga behov, som skola, vård och omsorg, kallas individuella nyttigheter.', src:'Offentliga sektorn' },
+    // quiz 15
+    { v:400, q:'Vilka är den offentliga sektorns två huvuduppgifter?',
+      opts:['Sätta räntan och styra bankerna','Utföra tjänster och omfördela pengar','Sköta exporten och importen','Äga företagen och sätta priserna'],
+      correct:1, expl:'Ungefär hälften är offentliga tjänster. Den andra hälften är att omfördela pengar mellan grupper genom skatter och bidrag.', src:'Offentliga sektorn' },
+    // NY – transfereringar (statsbudgetens utgifter)
+    { v:500, q:'Barnbidrag och sjukpenning betalas ut till hushållen utan att staten får en vara eller tjänst tillbaka. Vad kallas sådana utgifter?',
+      opts:['Investeringar','Transfereringar','Kollektiva nyttigheter','Punktskatter'],
+      correct:1, expl:'Transfereringar är pengar som förs över till hushållen, till exempel barnbidrag, sjukpenning och arbetslöshetsersättning.', src:'Statsbudgeten' }
+  ]},
+  { name:'Skatter', color:'#f43f5e', rgb:'244,63,94', qs:[
+    // quiz 17
+    { v:100, q:'Vad kallas skatten som läggs på i stort sett allt vi köper?',
+      opts:['Moms','Punktskatt','Inkomstskatt','Kapitalskatt'],
+      correct:0, expl:'Moms (mervärdesskatt) tas ut på i stort sett alla varor och tjänster och är medräknad i priset.', src:'Skatterna' },
+    // quiz 17
+    { v:200, q:'Vilken skatt tas bara ut på vissa varor, som alkohol, tobak och bensin?',
+      opts:['Moms','Kapitalskatt','Punktskatt','Arbetsgivaravgift'],
+      correct:2, expl:'Punktskatt läggs på vissa varor, främst för att minska konsumtionen av skadliga produkter.', src:'Skatterna' },
+    // quiz 18
+    { v:300, q:'Vad är skillnaden mellan direkt och indirekt skatt?',
+      opts:['Direkt på inkomst, indirekt på köp','Direkt på köp, indirekt på inkomst','Direkt till staten, indirekt till kommunen','Direkt för företag, indirekt för hushåll'],
+      correct:0, expl:'Direkt skatt, som inkomstskatt, baseras på vad du tjänar. Indirekt skatt, som moms, baseras på vad du köper.', src:'Direkt och indirekt skatt' },
+    // quiz 16
+    { v:400, q:'Arbetsgivaren betalar in pengar för pensioner och sjukpenning ovanpå lönen. Vilken skattetyp är det?',
+      opts:['Sociala avgifter','Kapitalskatt','Punktskatt','Moms'],
+      correct:0, expl:'Sociala avgifter går till socialförsäkringar som pension och sjukpenning. De betalas av arbetsgivaren och kallas därför också arbetsgivaravgifter.', src:'Skatterna' },
+    // quiz 19
+    { v:500, q:'Vad mäter skattekvoten, och vad är nackdelen med en hög skattekvot?',
+      opts:['Skatt i förhållande till BNP – mindre kvar att handla för','Skatt i förhållande till lönen – svårare att anställa','Skatt i förhållande till budgeten – större statsskuld','Skatt i förhållande till exporten – svagare krona'],
+      correct:0, expl:'Skattekvoten är skatternas andel av BNP. En hög kvot ger pengar till välfärd, men hushållen får mindre kvar att konsumera för.', src:'Hur mycket betalar vi i skatt?' }
+  ]}
+  ]
+},
+{
+  label:'Omgång 2 · 600–1000p',
+  cats:[
+  { name:'Statens finanser', color:'#34d399', rgb:'52,211,153', qs:[
+    // quiz 20
+    { v:600, q:'Varje höst lämnar finansministern statens planerade inkomster och utgifter för nästa år till riksdagen. Vad heter förslaget?',
+      opts:['Budgetpropositionen','Regeringsformen','Inflationsmålet','Statsskulden'],
+      correct:0, expl:'Regeringens förslag till statsbudget kallas budgetpropositionen. Det lämnas till riksdagen på hösten.', src:'Budgetarbetet' },
+    // quiz 20
+    { v:700, q:'Regeringen föreslår statsbudgeten. Vem fattar sedan beslut om den?',
+      opts:['Riksbanken','Riksdagen','Riksgälden','Finansdepartementet'],
+      correct:1, expl:'Enligt grundlagen beslutar riksdagen om skatt och om hur statens pengar ska användas. Regeringen lämnar bara förslaget.', src:'Statens finanser' },
+    // NY – under- och överbalanserad budget
+    { v:800, q:'Statens utgifter blir större än inkomsterna. Hur beskrivs budgeten då?',
+      opts:['Överbalanserad','Underbalanserad','Kontracyklisk','Expansiv'],
+      correct:1, expl:'När utgifterna är större än inkomsterna blir det ett budgetunderskott, och budgeten är underbalanserad.', src:'Statsbudgeten' },
+    // quiz 21
+    { v:900, q:'Staten har ett budgetunderskott. Hur täcks det, och vem sköter det?',
+      opts:['Lån – via Riksgälden','Nya sedlar – via Riksbanken','Skattehöjning – via Skatteverket','Bolagsförsäljning – via riksdagen'],
+      correct:0, expl:'Riksgälden lånar pengar genom att ge ut obligationer och växlar. Alla lånen läggs till statsskulden.', src:'Statsskulden' },
+    // NY – budgetöverskott
+    { v:1000, q:'Varför kan det vara klokt att staten har ett budgetöverskott i goda tider?',
+      opts:['Staten kan spara till sämre tider','Riksbanken kan då sänka räntan','Skatterna måste då sänkas direkt','Statsskulden växer då snabbare'],
+      correct:0, expl:'Ett överskott kan sparas, så att staten längre fram kan ha råd med ett underskott, till exempel i en lågkonjunktur.', src:'Statsbudgeten' }
+  ]},
+  { name:'Finanspolitik', color:'#818cf8', rgb:'129,140,248', qs:[
+    // quiz 12 / egen
+    { v:600, q:'Regeringen sänker skatterna för att hushållen ska handla mer. Vad kallas den politiken?',
+      opts:['Expansiv finanspolitik','Åtstramande finanspolitik','Expansiv penningpolitik','Åtstramande penningpolitik'],
+      correct:0, expl:'Sänkta skatter eller ökade utgifter är expansiv finanspolitik – staten "gasar" för att öka efterfrågan.', src:'Stabiliseringspolitiska verktyg' },
+    // quiz 29 / egen slutfråga
+    { v:700, q:'Staten har två verktyg för stabiliseringspolitik. Vem ansvarar för vilket?',
+      opts:['Riksbanken: penningpolitik – regeringen: finanspolitik','Regeringen: penningpolitik – Riksbanken: finanspolitik','Riksdagen: penningpolitik – Riksgälden: finanspolitik','Riksbanken: tillväxtpolitik – regeringen: fördelningspolitik'],
+      correct:0, expl:'Riksbanken sköter penningpolitiken via styrräntan. Regeringen och finansministern sköter finanspolitiken via skatter och utgifter.', src:'Stabiliseringspolitiska verktyg' },
+    // quiz 23 / egen
+    { v:800, q:'Ekonomin är överhettad och priserna stiger snabbt. Vad bör staten göra med finanspolitiken?',
+      opts:['Bromsa – höja skatter eller minska utgifter','Gasa – sänka skatter eller öka utgifter','Bromsa – sänka skatter eller öka bidrag','Gasa – höja skatter eller minska utgifter'],
+      correct:0, expl:'Vid överhettning ska staten bromsa med åtstramande finanspolitik, så att efterfrågan och inflationen dämpas.', src:'Hur fungerar stabiliseringspolitiken?' },
+    // quiz 10 / egen
+    { v:900, q:'Lågkonjunktur – regeringen vill gasa. Hur skiljer sig vänster och höger ofta åt?',
+      opts:['V: mer välfärd och bidrag – H: sänkta skatter','V: sänkta skatter – H: mer välfärd och bidrag','V: höjd styrränta – H: sänkt styrränta','V: färre offentliga jobb – H: höjda skatter'],
+      correct:0, expl:'Vänstern ökar oftare offentliga utgifter som välfärd och bidrag. Högern sänker oftare skatter. Det är tendenser, inte absoluta regler.', src:'Stabiliseringspolitiska verktyg' },
+    // quiz 11
+    { v:1000, q:'Överhettning – regeringen vill bromsa. Hur skiljer sig vänster och höger ofta åt?',
+      opts:['V: höjd skatt för de rikaste – H: mindre offentlig sektor','V: mindre offentlig sektor – H: höjd skatt för de rikaste','V: fler offentliga jobb – H: lägre arbetsgivaravgifter','V: sänkt moms – H: höjd inkomstskatt för alla'],
+      correct:0, expl:'Vänstern bromsar oftare med höjda skatter för de rikaste, till exempel fastighets- och förmögenhetsskatt. Högern minskar oftare den offentliga sektorn och bidragen.', src:'Stabiliseringspolitiska verktyg' }
+  ]},
+  { name:'Penningpolitik', color:'#fb923c', rgb:'251,146,60', qs:[
+    // egen
+    { v:600, q:'Räntan kallas ofta priset på pengar. Vad händer när räntan är låg?',
+      opts:['Det blir billigt att låna','Det blir lönsamt att spara','Det blir dyrare att handla','Det blir svårare att investera'],
+      correct:0, expl:'En låg ränta gör det billigt att låna och mindre lönsamt att spara. Mer pengar går till inköp och investeringar.', src:'Priset på pengar' },
+    // quiz 30 / egen
+    { v:700, q:'Vilket mål har Riksbanken för inflationen?',
+      opts:['Noll procent','Omkring två procent','Omkring fem procent','Omkring tio procent'],
+      correct:1, expl:'Sedan 1990-talet har Sverige ett inflationsmål på omkring två procent per år.', src:'Inflationsmål' },
+    // egen
+    { v:800, q:'Riksbanken sänker styrräntan. Vad händer med efterfrågan och inflationen?',
+      opts:['Efterfrågan ökar och inflationen stiger','Efterfrågan minskar och inflationen sjunker','Efterfrågan ökar men inflationen sjunker','Efterfrågan minskar men inflationen stiger'],
+      correct:0, expl:'Det blir billigare att låna och mindre lönsamt att spara. Efterfrågan ökar, och på sikt stiger inflationen.', src:'Riksbankens räntestyrning' },
+    // quiz 30 / egen
+    { v:900, q:'Inflationen är för hög. Vad gör Riksbanken, och varför fungerar det?',
+      opts:['Höjer räntan – lån blir dyrare, efterfrågan minskar','Sänker räntan – lån blir billigare, efterfrågan ökar','Höjer skatterna – hushållen får mindre pengar','Sänker skatterna – företagen kan sänka priserna'],
+      correct:0, expl:'Högre ränta gör lån dyrare och sparande mer lönsamt. Hushåll och företag köper och investerar mindre, och inflationen sjunker på sikt.', src:'Riksbankens räntestyrning' },
+    // NY – Riksbankens uppdrag
+    { v:1000, q:'Vilka två uppdrag har Riksbanken fått av politikerna?',
+      opts:['Säkert betalningssystem och stabilt penningvärde','Låg arbetslöshet och hög tillväxt','Balanserad statsbudget och låg statsskuld','Rättvis fördelning och låga skatter'],
+      correct:0, expl:'Riksbanken ska främja ett säkert och effektivt betalningssystem och hålla penningvärdet stabilt, alltså inflationen omkring två procent.', src:'Vad gör Riksbanken?' }
+  ]},
+  { name:'Mål & medel', color:'#e879f9', rgb:'232,121,249', qs:[
+    // quiz 26 / egen
+    { v:600, q:'Hållbar tillväxt är ett av de tre samhällsekonomiska målen. Vilka är de andra två?',
+      opts:['Samhällsekonomisk balans och rättvis fördelning','Hög export och en stabil, stark krona','Låga skatter och så låg statsskuld som möjligt','Höga vinster och så fri handel som möjligt'],
+      correct:0, expl:'Målen är hållbar tillväxt, samhällsekonomisk balans (låg inflation och låg arbetslöshet) och rättvis inkomstfördelning.', src:'Målen för samhällsekonomin' },
+    // quiz 27
+    { v:700, q:'Vilka tre ekonomisk-politiska medel består den ekonomiska politiken av?',
+      opts:['Tillväxt-, stabiliserings- och fördelningspolitik','Penning-, finans- och handelspolitik','Skatte-, bidrags- och räntepolitik','Export-, import- och valutapolitik'],
+      correct:0, expl:'Tillväxtpolitiken ger långsiktig tillväxt, stabiliseringspolitiken jämnar ut konjunkturen och fördelningspolitiken ger rättvisare fördelning.', src:'Ekonomisk politik' },
+    // quiz 28 / egen
+    { v:800, q:'Stabiliseringspolitiken sägs vara kontracyklisk. Vad betyder det?',
+      opts:['Den förstärker konjunktursvängningarna','Den motverkar konjunktursvängningarna','Den följer tillväxttrenden','Den används bara i lågkonjunktur'],
+      correct:1, expl:'Kontracyklisk betyder att gå emot svängningarna: gasa i lågkonjunktur och bromsa i högkonjunktur.', src:'Hur fungerar stabiliseringspolitiken?' },
+    // egen
+    { v:900, q:'Fördelningspolitiken ska jämna ut skillnader i livsvillkor. Vilka verktyg använder den främst?',
+      opts:['Skatter och transfereringar','Styrränta och utlåning','Export och import','Forskning och infrastruktur'],
+      correct:0, expl:'Genom skatter och socialförsäkringar och bidrag (transfereringar) förs inkomster över mellan grupper i samhället.', src:'Ekonomisk politik' },
+    // quiz 25 / egen
+    { v:1000, q:'Under coronapandemin ökade staten sina utgifter kraftigt. Vems tanke låg bakom, och vad var syftet?',
+      opts:['Keynes – öka efterfrågan i en kris','Keynes – minska efterfrågan i en kris','Riksbankens – höja räntan i en kris','Riksgäldens – minska statsskulden i en kris'],
+      correct:0, expl:'Den brittiske ekonomen Keynes menade att nedgångar beror på för låg efterfrågan och att staten då ska öka den, till exempel med ökade utgifter.', src:'Hur fungerar stabiliseringspolitiken?' }
+  ]}
+  ]
+}
+];
+
+/* Den aktiva omgångens kategorier. Pekas om av jpStartRound(). */
+let JP_CATEGORIES = JP_ROUNDS[0].cats;
+
+/* ════════ SETUP ════════ */
+let jpTeamCount = 2, jpTeams = [], jpUsed = 0, jpTurn = null, jpRound = 0;
+
+function jpTeamColor(i){ return JP_TEAM_COLORS[i%JP_TEAM_COLORS.length]; }
+
+function jpRenderRound(){
+  const el=document.getElementById('jp-round');
+  el.textContent=JP_ROUNDS[jpRound].label;
+  el.style.background=JP_CATEGORIES[0].color;
+  el.style.color='#0b1120';
+}
+
+function jpRenderTurn(){
+  const el=document.getElementById('jp-turn');
+  if(jpTurn===null||!jpTeams[jpTurn]){ el.textContent=''; return; }
+  el.textContent=jpTeams[jpTurn].name+' väljer nästa fråga';
+  el.style.color=jpTeamColor(jpTurn);
+}
+
+function jpRenderTeamInputs(){
+  const wrap = document.getElementById('jp-team-inputs');
+  wrap.innerHTML = '';
+  for(let i=0;i<jpTeamCount;i++){
+    const inp = document.createElement('input');
+    inp.type='text'; inp.id='jp-team-'+i; inp.placeholder='Lag '+(i+1);
+    inp.className='w-full p-2.5 border-2 border-slate-200 rounded-lg text-sm outline-none focus:border-slate-900';
+    wrap.appendChild(inp);
+  }
+  document.getElementById('jp-remove').style.visibility = jpTeamCount<=2?'hidden':'visible';
+  document.getElementById('jp-add').style.visibility    = jpTeamCount>=4?'hidden':'visible';
+}
+function jpChangeTeamCount(d){ jpTeamCount=Math.min(4,Math.max(2,jpTeamCount+d)); jpRenderTeamInputs(); }
+
+function jpStartGame(){
+  jpTeams=[];
+  for(let i=0;i<jpTeamCount;i++){
+    const v=document.getElementById('jp-team-'+i).value.trim();
+    jpTeams.push({name:v||('Lag '+(i+1)),score:0});
+  }
+  jpTurn=Math.floor(Math.random()*jpTeams.length);
+  document.getElementById('jp-setup').classList.add('hidden');
+  document.getElementById('jp-stage').classList.remove('hidden');
+  jpHideOverlay('jp-end');
+  jpHideOverlay('jp-inter');
+  document.getElementById('jp-teams').style.setProperty('--tc', jpTeams.length);
+  jpRenderTeams();
+  jpStartRound(0);
+  jpShowRules(true);
+}
+function jpNewGame(){
+  jpTurn=null;
+  jpExitFullscreen();
+  jpHideRules();
+  jpHideOverlay('jp-end');
+  jpHideOverlay('jp-inter');
+  document.getElementById('jp-modal').classList.remove('on');
+  document.getElementById('jp-stage').classList.add('hidden');
+  document.getElementById('jp-setup').classList.remove('hidden');
+}
+
+function jpHideOverlay(id){
+  const el=document.getElementById(id);
+  el.classList.add('hidden'); el.style.display='none';
+}
+function jpIsOpen(id){ return document.getElementById(id).style.display==='flex'; }
+
+/* ════════ OMGÅNGAR ════════ */
+/* jpTurn rörs aldrig här – rotationen fortsätter där omgång 1 slutade. */
+function jpStartRound(n){
+  jpRound=n;
+  JP_CATEGORIES=JP_ROUNDS[n].cats;
+  jpUsed=0;
+  jpBuildBoard();
+  jpRenderRound();
+  jpRenderTurn();
+}
+function jpStartRound2(){
+  jpHideOverlay('jp-inter');
+  jpStartRound(1);
+}
+function jpShowIntermission(){
+  const list=document.getElementById('jp-inter-list'); list.innerHTML='';
+  jpTeams.map((t,i)=>({t,i})).sort((a,b)=>b.t.score-a.t.score).forEach((e,pos)=>{
+    const row=document.createElement('div');
+    row.className='flex items-center gap-4 justify-center';
+    row.innerHTML=`<span class="text-slate-300 font-bold" style="font-size:clamp(.95rem,2.6vh,1.4rem)">${pos+1}. ${e.t.name}</span>
+      <span class="num font-bold" style="color:${jpTeamColor(e.i)};font-size:clamp(1.2rem,3.4vh,2rem)">${e.t.score}</span>`;
+    list.appendChild(row);
+  });
+  const nx=document.getElementById('jp-inter-next');
+  nx.textContent=jpTeams[jpTurn].name+' inleder omgång 2.';
+  nx.style.color=jpTeamColor(jpTurn);
+  const el=document.getElementById('jp-inter');
+  el.classList.remove('hidden'); el.style.display='flex';
+}
+
+/* ════════ SPELREGLER ════════ */
+function jpShowRules(initial){
+  if(jpTurn===null||!jpTeams[jpTurn]) return;
+  const el=document.getElementById('jp-rules-start');
+  el.textContent=jpTeams[jpTurn].name+(initial?' börjar.':' har turen.');
+  el.style.color=jpTeamColor(jpTurn);
+  const r=document.getElementById('jp-rules');
+  r.classList.remove('hidden'); r.style.display='flex';
+}
+function jpHideRules(){ jpHideOverlay('jp-rules'); }
+
+/* ════════ LAG ════════ */
+function jpRenderTeams(){
+  const p=document.getElementById('jp-teams'); p.innerHTML='';
+  jpTeams.forEach((t,i)=>{
+    const c=jpTeamColor(i);
+    const el=document.createElement('div');
+    el.className='jp-team';
+    if(i===jpTurn){
+      el.style.border='2px solid '+c;
+      el.style.background='rgba(255,255,255,.13)';
+    }else{
+      el.style.opacity='.5';
+    }
+    el.innerHTML=`<span class="nm" style="border-left:3px solid ${c};padding-left:.5rem">${t.name}</span>
+      <span class="sc" style="color:${c}">${t.score}</span>
+      <button class="jp-step" onclick="jpAdjust(${i},-100)">−</button>
+      <button class="jp-step" onclick="jpAdjust(${i},100)">+</button>`;
+    p.appendChild(el);
+  });
+}
+function jpAdjust(i,a){ jpTeams[i].score+=a; jpRenderTeams(); }
+
+/* ════════ SPELPLAN ════════ */
+function jpBuildBoard(){
+  const b=document.getElementById('jp-board'); b.innerHTML='';
+  JP_CATEGORIES.forEach(cat=>{
+    const h=document.createElement('div');
+    h.className='jp-head'; h.style.background=cat.color; h.textContent=cat.name;
+    b.appendChild(h);
+  });
+  /* Högsta värdet överst, lägsta nederst. */
+  for(let row=4;row>=0;row--){
+    JP_CATEGORIES.forEach((cat,ci)=>{
+      const q=cat.qs[row];
+      const cell=document.createElement('button');
+      cell.className='jp-cell';
+      cell.style.background=`rgba(${cat.rgb},.13)`;
+      cell.style.color=cat.color;
+      cell.textContent=q.v;
+      cell.onmouseenter=()=>{ if(!cell.classList.contains('jp-used')){cell.style.background=cat.color;cell.style.color='#0b1120';} };
+      cell.onmouseleave=()=>{ if(!cell.classList.contains('jp-used')){cell.style.background=`rgba(${cat.rgb},.13)`;cell.style.color=cat.color;} };
+      cell.onclick=()=>jpOpenQuestion(ci,row,cell);
+      b.appendChild(cell);
+    });
+  }
+}
+
+/* ════════ FRÅGA ════════ */
+let jpCat=null,jpRow=null,jpCell=null,jpOpts=[],jpPicked=null,jpWrong=[],jpRevealed=false,jpTimer=null;
+let jpTime=45,jpTimeTotal=45;
+let jpChooser=null,jpAnswering=null,jpFailed=[];
+let jpValue=0,jpBaseValue=0,jpResolved=false,jpWinner=null;
+
+/* Tiden styrs av frågans ursprungliga poängvärde, inte det halverade. */
+function jpBaseTime(v){ return v<=300 ? 45 : (v<=700 ? 60 : 75); }
+
+function jpLowerValue(){
+  let v=Math.floor(jpValue/2);
+  v=Math.floor(v/50)*50;
+  jpValue=Math.max(50,v);
+}
+function jpRenderValue(old){
+  const el=document.getElementById('jp-val');
+  if(old!==undefined && old!==jpValue){
+    el.innerHTML='<span class="line-through opacity-60">'+old+' p</span> <span class="text-slate-800">'+jpValue+' p</span>';
+  }else{
+    el.textContent=jpValue+' p';
+  }
+}
+
+function jpNextAnswerer(){
+  const n=jpTeams.length;
+  for(let step=1;step<=n;step++){
+    const cand=(jpAnswering+step)%n;
+    if(!jpFailed.includes(cand)) return cand;
+  }
+  return null;
+}
+function jpRenderAnswering(){
+  const el=document.getElementById('jp-answering');
+  el.textContent='Svarar: '+jpTeams[jpAnswering].name;
+  el.style.background=jpTeamColor(jpAnswering);
+}
+
+function jpShuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function jpOpenQuestion(ci,row,cell){
+  if(cell.classList.contains('jp-used')) return;
+  if(jpIsOpen('jp-rules')||jpIsOpen('jp-inter')||jpIsOpen('jp-end')) return;
+  jpCat=ci; jpRow=row; jpCell=cell;
+  const cat=JP_CATEGORIES[ci], q=cat.qs[row];
+  jpPicked=null; jpWrong=[]; jpRevealed=false; jpResolved=false; jpWinner=null; jpFailed=[];
+  jpChooser=jpTurn; jpAnswering=jpTurn;
+  jpValue=q.v; jpBaseValue=q.v;
+  jpOpts=jpShuffle(q.opts.map((t,i)=>({text:t,isCorrect:i===q.correct})));
+
+  const catEl=document.getElementById('jp-cat');
+  catEl.textContent=cat.name; catEl.style.background=cat.color;
+  jpRenderValue();
+  document.getElementById('jp-q').textContent=q.q;
+  document.getElementById('jp-expl').textContent=q.expl+' ('+q.src+')';
+  const ew=document.getElementById('jp-expl-wrap');
+  ew.style.background=`rgba(${cat.rgb},.08)`; ew.style.borderColor=cat.color;
+  document.getElementById('jp-expl-label').style.color=cat.color;
+  document.getElementById('jp-bar').style.background=cat.color;
+  ew.classList.add('hidden');
+  document.getElementById('jp-banner').classList.add('hidden');
+  document.getElementById('jp-actions').classList.remove('hidden');
+  document.getElementById('jp-reveal-btn').classList.remove('hidden');
+  document.getElementById('jp-answering-wrap').classList.remove('hidden');
+  jpRenderAnswering();
+  jpRenderOptions();
+  document.getElementById('jp-modal').classList.add('on');
+  jpStartTimer(jpBaseTime(jpBaseValue));
+}
+
+function jpRenderOptions(){
+  const w=document.getElementById('jp-opts'); w.innerHTML='';
+  const done = jpResolved || jpRevealed;
+  jpOpts.forEach((o,idx)=>{
+    const b=document.createElement('button');
+    let cls='jp-opt', dis=false;
+    if(done && o.isCorrect){ cls+=' jp-correct'; dis=true; }
+    else if(jpWrong.includes(idx)){ cls+=' jp-wrong'; dis=true; }
+    else if(done){ cls+=' opacity-40'; dis=true; }
+    b.className=cls; b.disabled=dis;
+    b.textContent=String.fromCharCode(97+idx)+') '+o.text;
+    b.onclick=()=>jpPick(idx);
+    w.appendChild(b);
+  });
+}
+
+function jpPick(idx){
+  if(jpResolved||jpRevealed) return;
+  if(jpWrong.includes(idx)) return;
+  const o=jpOpts[idx];
+  if(o.isCorrect){
+    clearInterval(jpTimer);
+    jpResolved=true; jpWinner=jpAnswering; jpPicked=idx;
+    jpTeams[jpAnswering].score+=jpValue;
+    /* Strikt rotation: poängen går till det svarande laget, men turen
+       flyttas alltid ett steg från den som VALDE rutan (jpCloseModal). */
+    const next=(jpChooser+1)%jpTeams.length;
+    const stolen = jpAnswering!==jpChooser;
+    jpRenderTeams(); jpRenderOptions();
+    document.getElementById('jp-expl-wrap').classList.remove('hidden');
+    document.getElementById('jp-answering-wrap').classList.add('hidden');
+    document.getElementById('jp-reveal-btn').classList.add('hidden');
+    jpBanner('✓ Rätt – '+jpTeams[jpAnswering].name+' får '+jpValue+' poäng. '
+      +(stolen?'Stöld ger inte turen: ':'')
+      +jpTeams[next].name+' väljer nästa fråga.', jpTeamColor(jpAnswering));
+  }else{
+    jpFailAndAdvance({clickedIdx:idx});
+  }
+}
+
+function jpFailAndAdvance(o){
+  if(o.clickedIdx!==undefined && !jpWrong.includes(o.clickedIdx)) jpWrong.push(o.clickedIdx);
+  if(!jpFailed.includes(jpAnswering)) jpFailed.push(jpAnswering);
+  const old=jpValue; jpLowerValue(); jpRenderValue(old);
+  jpRenderOptions();
+  const next=jpNextAnswerer();
+  if(next===null){
+    clearInterval(jpTimer);
+    jpResolved=true; jpRevealed=true; jpWinner=null;
+    jpRenderOptions();
+    document.getElementById('jp-expl-wrap').classList.remove('hidden');
+    document.getElementById('jp-answering-wrap').classList.add('hidden');
+    document.getElementById('jp-reveal-btn').classList.add('hidden');
+    jpBanner('Ingen fick rätt. '+jpTeams[(jpChooser+1)%jpTeams.length].name+' väljer nästa fråga.', '#dc2626');
+  }else{
+    jpAnswering=next;
+    jpRenderAnswering();
+    const lead = o.timedOut ? '⏰ Tiden är ute.' : '✗ FEL – försök igen.';
+    jpBanner(lead+' '+jpTeams[next].name+' får chansen på '+jpValue+' p ('+JP_STEAL_TIME+' sek).', jpTeamColor(next));
+    jpStartTimer(JP_STEAL_TIME);
+  }
+}
+
+function jpBanner(txt,color){
+  const b=document.getElementById('jp-banner');
+  const p=b.querySelector('p');
+  p.textContent=txt;
+  if(color){ p.style.color=color; p.style.borderColor=color; p.style.background=color+'18'; }
+  else{ p.style.color=''; p.style.borderColor=''; p.style.background=''; }
+  b.classList.remove('hidden');
+}
+
+function jpRevealAnswer(){
+  clearInterval(jpTimer);
+  jpRevealed=true; jpResolved=true; jpWinner=null;
+  jpRenderTeams(); jpRenderOptions();
+  document.getElementById('jp-expl-wrap').classList.remove('hidden');
+  document.getElementById('jp-banner').classList.add('hidden');
+  document.getElementById('jp-answering-wrap').classList.add('hidden');
+  document.getElementById('jp-reveal-btn').classList.add('hidden');
+}
+
+function jpCloseModal(){
+  clearInterval(jpTimer);
+  /* Strikt rotation – turen går alltid vidare från den som valde rutan,
+     oavsett rätt, fel, stöld eller "Visa svar". */
+  jpTurn=(jpChooser+1)%jpTeams.length;
+  jpRenderTeams(); jpRenderTurn();
+  jpCell.classList.add('jp-used'); jpCell.textContent='✓'; jpCell.onmouseenter=null; jpCell.onmouseleave=null;
+  document.getElementById('jp-modal').classList.remove('on');
+  document.getElementById('jp-actions').classList.remove('hidden');
+  jpUsed++;
+  if(jpUsed>=20){
+    if(jpRound===0) jpShowIntermission();
+    else jpShowEnd();
+  }
+}
+
+function jpShowEnd(){
+  jpHideOverlay('jp-inter');
+  const list=document.getElementById('jp-end-list'); list.innerHTML='';
+  /* Delar flera lag högsta poängen blir det oavgjort – ingen ensam vinnare. */
+  const top=Math.max(...jpTeams.map(t=>t.score));
+  const leaders=jpTeams.filter(t=>t.score===top);
+  const head=document.createElement('p');
+  head.className='text-white font-bold mb-4';
+  head.style.fontSize='clamp(1.3rem,4.2vh,2.6rem)';
+  head.textContent=leaders.length>1
+    ? '🤝 Oavgjort! '+leaders.map(t=>t.name).join(' och ')+' delar segern.'
+    : '🏆 '+leaders[0].name+' vinner!';
+  list.appendChild(head);
+  jpTeams.map((t,i)=>({t,i})).sort((a,b)=>b.t.score-a.t.score).forEach((e,pos)=>{
+    const c=jpTeamColor(e.i);
+    const row=document.createElement('div');
+    row.className='flex items-center gap-4 justify-center';
+    const mark = e.t.score===top ? (leaders.length>1?'🤝':'🏆') : (pos+1)+'.';
+    row.innerHTML=`<span class="text-slate-300 font-bold" style="font-size:clamp(1rem,3vh,1.6rem)">${mark} ${e.t.name}</span>
+      <span class="num font-bold" style="color:${c};font-size:clamp(1.3rem,4vh,2.4rem)">${e.t.score}</span>`;
+    list.appendChild(row);
+  });
+  const e=document.getElementById('jp-end');
+  e.classList.remove('hidden'); e.style.display='flex';
+}
+
+/* ════════ TIMER ════════ */
+function jpStartTimer(sec){
+  clearInterval(jpTimer);
+  jpTimeTotal=sec; jpTime=sec;
+  const bar=document.getElementById('jp-bar'), txt=document.getElementById('jp-time');
+  const c=JP_CATEGORIES[jpCat].color;
+  bar.style.width='100%'; bar.style.background=c;
+  txt.textContent=sec; txt.className='num text-sm font-bold text-slate-400';
+  jpTimer=setInterval(()=>{
+    jpTime--; txt.textContent=jpTime; bar.style.width=(jpTime/jpTimeTotal*100)+'%';
+    if(jpTime<=10){ bar.style.background='#dc2626'; txt.className='num text-sm font-bold text-red-600'; }
+    if(jpTime<=0){ clearInterval(jpTimer); if(!jpResolved && !jpRevealed) jpFailAndAdvance({timedOut:true}); }
+  },1000);
+}
+
+/* ════════ HELSKÄRM ════════ */
+function jpToggleFullscreen(){
+  const s=document.getElementById('jp-stage');
+  if(s.classList.contains('jp-fs')){ jpExitFullscreen(); return; }
+  s.classList.add('jp-fs');
+  document.getElementById('jp-fsbtn').textContent='⤫ Avsluta helskärm';
+  if(s.requestFullscreen) s.requestFullscreen().catch(()=>{});
+}
+function jpExitFullscreen(){
+  const s=document.getElementById('jp-stage');
+  s.classList.remove('jp-fs');
+  document.getElementById('jp-fsbtn').textContent='⛶ Helskärm';
+  if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement) jpExitFullscreen();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if(document.getElementById('jp-modal').classList.contains('on')){ jpCloseModal(); }
+  else if(jpIsOpen('jp-rules')){ jpHideRules(); }
+  else if(jpIsOpen('jp-inter')){ /* mellanskärmen kräver ett aktivt val */ }
+  else{ jpExitFullscreen(); }
+});
+
+jpRenderTeamInputs();
+</script>
+
 <script src="feedback-widget.js" defer></script>
 <script data-goatcounter="https://johnblixt.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
