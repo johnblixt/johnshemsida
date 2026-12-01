@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeopardy – Ekonomisk politik</title>
+
+<script>
+/* =====================================================================
+   INNEHÅLL – ändra frågor och svar här. Logiken längre ner behöver
+   inte röras.
+
+   - Varje kategori: { namn, fragor: [ { poang, fraga, svar }, ... ] }
+   - Lägg frågorna i stigande poängordning (100, 200, 300 ...).
+   - Antalet kategorier får vara fler än fem; startskärmen visar alla.
+   - Ändrar du kategoriernas namn eller antal frågor slutar ett sparat,
+     pågående spel att gå att återuppta (det är avsiktligt).
+   ===================================================================== */
+const JEOPARDY_DATA = {
+  titel: 'Ekonomisk politik',
+  undertitel: 'Samhällskunskap 1a2 · Kapitel 2',
+
+  kategorier: [
+    {
+      namn: 'Tillväxt',
+      fragor: [
+        { poang: 100, fraga: 'Så mäts ekonomisk tillväxt.',
+          svar: 'Förändringen i BNP, i procent, från ett år till nästa.' },
+        { poang: 200, fraga: 'BNP står för detta.',
+          svar: 'Bruttonationalprodukt: värdet av alla varor och tjänster som produceras i ett land under ett år.' },
+        { poang: 300, fraga: 'Två sätt att öka tillväxten.',
+          svar: 'Öka insatserna (arbetskraft, kapital, råvaror) eller använda dem effektivare (öka produktiviteten).' },
+        { poang: 400, fraga: 'Produktivitet betyder så här mycket produceras.',
+          svar: 'Mängden produktion per insats, till exempel per arbetad timme.' },
+        { poang: 500, fraga: 'Äganderätt, rättsväsende och fungerande konkurrens kallas detta, och de är viktiga för tillväxten.',
+          svar: 'Institutioner (spelregler som gör att människor och företag vågar satsa).' }
+      ]
+    },
+    {
+      namn: 'Konjunkturer',
+      fragor: [
+        { poang: 100, fraga: 'Ekonomins upp- och nedgångar över tid kallas detta.',
+          svar: 'Konjunkturer (konjunkturcykeln).' },
+        { poang: 200, fraga: 'Hög efterfrågan, ökande produktion och låg arbetslöshet.',
+          svar: 'Högkonjunktur.' },
+        { poang: 300, fraga: 'Det här händer med arbetslösheten i en lågkonjunktur.',
+          svar: 'Den ökar, eftersom företagen säljer mindre och behöver färre anställda.' },
+        { poang: 400, fraga: 'När efterfrågan blir större än vad ekonomin hinner producera och priserna stiger för snabbt.',
+          svar: 'Överhettning.' },
+        { poang: 500, fraga: 'Förklara i flera steg varför arbetslösheten stiger när hushållen konsumerar mindre.',
+          svar: 'Mindre konsumtion, lägre efterfrågan, företagen säljer mindre, de minskar produktionen och drar ner på personalen, arbetslösheten ökar.' }
+      ]
+    },
+    {
+      namn: 'Finanspolitik',
+      fragor: [
+        { poang: 100, fraga: 'Regeringens politik för skatter och utgifter.',
+          svar: 'Finanspolitik (kallas också budgetpolitik).' },
+        { poang: 200, fraga: 'Den som ansvarar för finanspolitiken.',
+          svar: 'Regeringen (finansministern).' },
+        { poang: 300, fraga: 'Sänkta skatter eller ökade utgifter för att öka efterfrågan.',
+          svar: 'Expansiv finanspolitik (att gasa).' },
+        { poang: 400, fraga: 'I det här konjunkturläget passar åtstramande finanspolitik.',
+          svar: 'Högkonjunktur eller överhettning (att bromsa).' },
+        { poang: 500, fraga: 'Ge ett exempel vardera på hur politiker till vänster och höger ofta vill gasa i en lågkonjunktur.',
+          svar: 'Vänster väljer oftare ökade offentliga utgifter (t.ex. vård, bidrag). Höger väljer oftare sänkta skatter. (Tendenser, inte absoluta regler.)' }
+      ]
+    },
+    {
+      namn: 'Penningpolitik',
+      fragor: [
+        { poang: 100, fraga: 'Sveriges centralbank.',
+          svar: 'Riksbanken.' },
+        { poang: 200, fraga: 'Det här är priset på pengar.',
+          svar: 'Räntan.' },
+        { poang: 300, fraga: 'Riksbankens mål för inflationen.',
+          svar: 'Omkring 2 procent.' },
+        { poang: 400, fraga: 'Riksbanken sänker styrräntan. Det här händer med efterfrågan och inflationen.',
+          svar: 'Båda ökar (billigare att låna, mindre lönsamt att spara).' },
+        { poang: 500, fraga: 'Förklara kedjan när Riksbanken höjer styrräntan.',
+          svar: 'Dyrare lån och mer attraktivt att spara, hushåll och företag konsumerar och investerar mindre, efterfrågan minskar, inflationen sjunker på sikt.' }
+      ]
+    },
+    {
+      namn: 'Mål och medel',
+      fragor: [
+        { poang: 100, fraga: 'Ett av de tre samhällsekonomiska målen är hållbar tillväxt. Nämn något av de andra två.',
+          svar: 'Samhällsekonomisk balans (låg inflation och låg arbetslöshet) eller rättvis inkomstfördelning.' },
+        { poang: 200, fraga: 'Det politikområde som ska jämna ut konjunkturen.',
+          svar: 'Stabiliseringspolitik.' },
+        { poang: 300, fraga: 'Kontracyklisk betyder detta.',
+          svar: 'Att gå emot konjunktursvängningarna (gasa i lågkonjunktur, bromsa i högkonjunktur).' },
+        { poang: 400, fraga: 'Fördelningspolitiken använder främst dessa två verktyg.',
+          svar: 'Skatter och transfereringar (socialförsäkringar och bidrag).' },
+        { poang: 500, fraga: 'Den brittiske ekonomen som menade att nedgångar beror på för låg efterfrågan och att staten då kan öka den.',
+          svar: 'John Maynard Keynes.' }
+      ]
+    }
+  ],
+
+  slutfraga: {
+    fraga: 'Staten har två verktyg för stabiliseringspolitik. Vilka, och vem ansvarar för vardera?',
+    svar: 'Finanspolitik (regeringen, skatter och utgifter) och penningpolitik (Riksbanken, styrräntan).'
+  }
+};
+/* ===================== SLUT PÅ INNEHÅLL ===================== */
+</script>
+
+<style>
+  :root {
+    --text: #1E293B;
+    --head: #075985;
+    --accent: #0369A1;
+    --accent-hover: #075985;
+    --on-accent: #FFFFFF;
+    --bg: #F0F9FF;
+    --card: #E0F2FE;
+    --border: #BAE6FD;
+    --extra: #38BDF8;
+    --surface: #FFFFFF;
+    --muted: #475569;
+    --used-bg: #F1F5F9;
+    --used-text: #64748B;
+    --used-border: #CBD5E1;
+    --focus: #0369A1;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #E2EEF7;
+      --head: #7DD3FC;
+      --accent: #38BDF8;
+      --accent-hover: #7DD3FC;
+      --on-accent: #082F49;
+      --bg: #0B1724;
+      --card: #12324D;
+      --border: #1F4F73;
+      --extra: #38BDF8;
+      --surface: #0F2537;
+      --muted: #A9BCCC;
+      --used-bg: #0D1B28;
+      --used-text: #8296A8;
+      --used-border: #22374A;
+      --focus: #7DD3FC;
+      color-scheme: dark;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.4;
+    min-height: 100vh;
+  }
+  h1, h2, h3 { color: var(--head); margin: 0; line-height: 1.15; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+
+  /* ---------- Knappar ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+    border-radius: 12px; border: 2px solid var(--accent);
+    padding: .55em 1.1em; font-weight: 700; cursor: pointer;
+    background: var(--surface); color: var(--accent);
+    min-height: 48px;
+  }
+  .btn:hover { background: var(--card); }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-large { font-size: clamp(22px, 1.6vw, 32px); padding: .6em 1.4em; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  kbd {
+    font-family: inherit; font-size: .72em; font-weight: 600;
+    border: 1.5px solid currentColor; border-radius: 6px; padding: 0 .4em; opacity: .85;
+  }
+
+  .back-link {
+    position: absolute; top: 16px; left: 16px;
+    color: var(--muted); text-decoration: none; font-size: 16px; font-weight: 600;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 12px;
+  }
+  .back-link:hover { color: var(--accent); }
+
+  /* ---------- Startskärm ---------- */
+  #view-start { position: relative; padding: 72px 16px 40px; }
+  .start-wrap { max-width: 1400px; margin: 0 auto; }
+  .start-head { text-align: center; margin-bottom: 28px; }
+  .kicker { text-transform: uppercase; letter-spacing: .16em; font-weight: 700; color: var(--accent); font-size: 16px; margin: 0 0 8px; }
+  .start-head h1 { font-size: clamp(40px, 4vw, 72px); }
+  .start-head .sub { color: var(--muted); margin: 8px 0 0; font-size: 22px; }
+  .start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .panel {
+    background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 22px 24px;
+  }
+  .panel h2 { font-size: 26px; margin-bottom: 14px; }
+  .panel .hint { color: var(--muted); font-size: 17px; margin: 0 0 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field label { font-size: 16px; font-weight: 600; color: var(--muted); }
+  .field input, .field select, .select-inline {
+    border: 2px solid var(--border); border-radius: 10px; padding: 8px 12px; background: var(--bg);
+    min-height: 46px;
+  }
+  .row-inline { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .check {
+    display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 10px;
+    border: 2px solid var(--border); background: var(--bg); margin-bottom: 10px; cursor: pointer;
+  }
+  .check input { width: 26px; height: 26px; margin: 2px 0 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+  .check small { display: block; color: var(--muted); font-size: 16px; }
+  .start-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+  .msg { color: var(--head); font-weight: 700; min-height: 1.4em; text-align: center; margin: 14px 0 0; }
+  .saved-note { color: var(--muted); font-size: 16px; text-align: center; margin-top: 10px; }
+
+  /* ---------- Spelbräda ---------- */
+  body.layout-game { height: 100vh; min-height: 620px; display: flex; flex-direction: column; overflow: hidden; }
+  body.layout-final { display: flex; flex-direction: column; }
+  #view-game { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 14px 18px 12px; gap: 12px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .topbar h1 { font-size: clamp(24px, 2vw, 38px); }
+  .topbar .sub { color: var(--muted); font-size: 17px; margin: 2px 0 0; }
+  .tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tools .btn { font-size: 17px; min-height: 44px; padding: .4em .9em; }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; cursor: pointer;
+            border: 2px solid var(--border); border-radius: 12px; padding: 6px 12px; background: var(--surface); min-height: 44px; }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+  .status { font-size: 17px; color: var(--muted); font-weight: 600; }
+
+  #board {
+    flex: 1; min-height: 0;
+    display: grid; gap: 10px;
+  }
+  .cat-head {
+    background: var(--head); color: #FFFFFF;
+    border-radius: 12px; padding: 10px 8px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-weight: 800; font-size: clamp(20px, 2.05vw, 40px); line-height: 1.1;
+    overflow-wrap: break-word; hyphens: auto; min-height: 2.6em;
+  }
+  @media (prefers-color-scheme: dark) { .cat-head { background: #0C4A6E; color: #F0F9FF; } }
+  .cell {
+    border: 3px solid var(--border); background: var(--card); color: var(--head);
+    border-radius: 12px; cursor: pointer; min-height: 64px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-weight: 800; padding: 4px;
+  }
+  .cell .pts { font-size: clamp(32px, 6.2vh, 76px); line-height: 1; font-variant-numeric: tabular-nums; }
+  .cell:hover { border-color: var(--extra); background: var(--surface); }
+  .cell.used {
+    background: var(--used-bg); border: 3px dashed var(--used-border); color: var(--used-text); cursor: default;
+  }
+  .cell.used .pts { text-decoration: line-through; text-decoration-thickness: 3px; font-size: clamp(28px, 4.6vh, 58px); }
+  .cell.used .done { font-size: clamp(18px, 2.3vh, 28px); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+
+  .all-done {
+    display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;
+    background: var(--surface); border: 3px solid var(--extra); border-radius: 14px; padding: 12px 18px;
+    font-size: clamp(20px, 1.5vw, 28px); font-weight: 700; color: var(--head);
+  }
+
+  /* ---------- Poängtavla ---------- */
+  #scoreboard { display: grid; gap: 10px; }
+  .team {
+    background: var(--surface); border: 3px solid var(--border); border-radius: 14px;
+    padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  }
+  .team.is-current { border-color: var(--accent); border-width: 5px; padding: 6px 10px; background: var(--card); }
+  .team-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .team-name {
+    background: none; border: none; padding: 0; cursor: pointer; text-align: left;
+    font-weight: 700; font-size: clamp(18px, 1.35vw, 28px); color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+  }
+  .team-name:hover { text-decoration: underline; }
+  .badge {
+    flex: none; font-size: clamp(14px, .9vw, 18px); font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+    background: var(--accent); color: var(--on-accent); border-radius: 8px; padding: 2px 8px;
+  }
+  .team-mid { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .team-score { font-size: clamp(30px, 2.6vw, 50px); font-weight: 800; color: var(--head); font-variant-numeric: tabular-nums; line-height: 1.05; }
+  .team-last { font-size: clamp(14px, .95vw, 18px); color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .team-adj { display: flex; gap: 6px; }
+  .team-adj button {
+    flex: 1; border: 2px solid var(--border); background: var(--bg); border-radius: 8px;
+    font-weight: 700; font-size: 16px; padding: 4px 0; cursor: pointer; min-height: 34px; color: var(--text);
+  }
+  .team-adj button:hover { border-color: var(--accent); }
+
+  /* ---------- Överlägg ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100; background: var(--bg);
+    display: flex; flex-direction: column; padding: 22px 4vw 26px; overflow-y: auto;
+  }
+  .ov-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .ov-meta { margin: 0; font-size: clamp(22px, 1.8vw, 36px); font-weight: 800; color: var(--head); }
+  .ov-top .btn { font-size: 18px; }
+  .timer { display: flex; align-items: center; gap: 12px; font-size: clamp(20px, 1.6vw, 30px); font-weight: 700; color: var(--muted); }
+  .timer-track { width: clamp(120px, 14vw, 260px); height: 12px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); overflow: hidden; }
+  .timer-fill { height: 100%; width: 100%; background: var(--extra); transition: width .25s linear; }
+  .ov-body { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 26px; padding: 18px 0; }
+  .ov-inner { width: 100%; max-width: 1500px; display: flex; flex-direction: column; gap: 26px; align-items: center; text-align: center; }
+  .double-title {
+    font-size: clamp(56px, 7vw, 132px); font-weight: 900; color: var(--head); margin: 0; letter-spacing: .02em;
+    border: 6px double var(--extra); border-radius: 24px; padding: .1em .6em;
+  }
+  .double-text { font-size: clamp(22px, 1.8vw, 34px); margin: 0; }
+  .select-inline { font-size: clamp(22px, 1.6vw, 30px); min-width: 280px; background: var(--surface); }
+  .tag {
+    margin: 0; font-size: clamp(20px, 1.6vw, 30px); font-weight: 800; color: var(--head);
+    border: 3px solid var(--extra); border-radius: 12px; padding: 4px 16px; background: var(--card);
+  }
+  .q { margin: 0; font-size: clamp(32px, 3.6vw, 70px); font-weight: 700; line-height: 1.22; overflow-wrap: break-word; }
+  .answer {
+    width: 100%; background: var(--surface); border: 3px solid var(--accent); border-radius: 18px;
+    padding: 18px 26px; text-align: center;
+  }
+  .answer.teacher { border-style: dashed; border-color: var(--extra); }
+  .answer-label { margin: 0 0 6px; font-size: clamp(16px, 1.1vw, 22px); font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
+  .answer-text { margin: 0; font-size: clamp(26px, 2.6vw, 50px); font-weight: 600; line-height: 1.3; }
+  .ov-actions { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .judge-grid { display: grid; gap: 12px; width: 100%; max-width: 1700px; }
+  .judge {
+    background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .judge-name { font-weight: 700; font-size: clamp(18px, 1.3vw, 26px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .judge-btns { display: flex; gap: 8px; }
+  .judge-btns .btn { flex: 1; font-size: clamp(18px, 1.25vw, 24px); padding: .35em .5em; }
+  .judge-state { font-weight: 800; font-size: clamp(18px, 1.3vw, 24px); color: var(--muted); padding: .35em 0; }
+  .keys-help { color: var(--muted); font-size: 16px; margin: 0; text-align: center; }
+
+  /* ---------- Slutfråga ---------- */
+  #view-final { flex: 1; display: flex; flex-direction: column; padding: 22px 4vw 18px; gap: 16px; }
+  .final-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; }
+  .final-title { font-size: clamp(44px, 4.6vw, 88px); font-weight: 900; color: var(--head); margin: 0; }
+  .rule {
+    margin: 0; font-size: clamp(20px, 1.5vw, 30px); font-weight: 700;
+    background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 8px 18px;
+  }
+  .instr { margin: 0; color: var(--muted); font-size: clamp(20px, 1.4vw, 28px); }
+  .final-checks { display: grid; gap: 10px; width: 100%; max-width: 1500px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .final-checks .check { font-size: clamp(20px, 1.4vw, 26px); font-weight: 700; background: var(--surface); }
+
+  /* ---------- Slutskärm ---------- */
+  #view-end { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+  .end-wrap { width: 100%; max-width: 1100px; text-align: center; }
+  .end-title { font-size: clamp(44px, 4.4vw, 84px); font-weight: 900; }
+  .winner { font-size: clamp(28px, 2.6vw, 50px); font-weight: 800; color: var(--accent); margin: 10px 0 26px; }
+  .ranking { list-style: none; padding: 0; margin: 0 0 30px; display: flex; flex-direction: column; gap: 10px; }
+  .ranking li {
+    display: grid; grid-template-columns: 3.2em 1fr auto; align-items: center; gap: 14px;
+    background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 12px 22px;
+    font-size: clamp(22px, 1.8vw, 36px); text-align: left;
+  }
+  .ranking li.first { border: 4px solid var(--accent); background: var(--card); }
+  .rank { font-weight: 900; color: var(--head); }
+  .r-name { font-weight: 700; overflow-wrap: anywhere; }
+  .r-name small { display: block; font-size: .55em; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); font-weight: 800; }
+  .r-score { font-weight: 900; font-variant-numeric: tabular-nums; color: var(--head); }
+  .end-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  /* ---------- Mindre skärmar ---------- */
+  @media (max-width: 1000px) {
+    .start-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    body { font-size: 18px; }
+    body.layout-game { height: auto; overflow: visible; }
+    #view-game { padding: 12px; }
+    #board { min-height: 70vh; gap: 6px; }
+    .cat-head { font-size: 15px; padding: 6px 4px; border-radius: 8px; }
+    .cell .pts { font-size: 28px; }
+    .cell.used .pts { font-size: 28px; }
+    .cell.used .done { font-size: 13px; }
+    .tools .btn, .toggle { font-size: 15px; }
+    .overlay { padding: 16px; }
+    .back-link { position: static; display: inline-block; margin-bottom: 16px; }
+    #view-start { padding-top: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= STARTSKÄRM ======================= -->
+<section id="view-start" aria-labelledby="startTitle">
+  <a href="sh1a2_samhallsekonomi.html" class="back-link" onclick="smartBack(event)">← Tillbaka till området</a>
+  <div class="start-wrap">
+    <div class="start-head">
+      <p class="kicker" id="startKicker"></p>
+      <h1 id="startTitle"></h1>
+      <p class="sub">Jeopardy för lag – läraren leder spelet och rättar</p>
+    </div>
+
+    <div class="start-grid">
+      <div class="panel">
+        <h2>Lag</h2>
+        <div class="row-inline">
+          <label for="teamCount" style="font-weight:600">Antal lag</label>
+          <select id="teamCount" class="select-inline" style="min-width:110px;font-size:20px"></select>
+        </div>
+        <div id="teamInputs"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Kategorier</h2>
+        <p class="hint">Brädet visar bara valda kategorier. Välj minst 3.</p>
+        <div id="catChecks"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Inställningar</h2>
+        <label class="check"><input type="checkbox" id="setNegative">
+          <span>Minuspoäng vid fel svar<small>Fel svar drar av rutans poäng.</small></span></label>
+        <label class="check"><input type="checkbox" id="setDoubles" checked>
+          <span>Dubbel poäng-rutor<small>Två dolda rutor ger dubbla poäng.</small></span></label>
+        <label class="check"><input type="checkbox" id="setTimer">
+          <span>Timer 30 sekunder<small>Nedräkning när frågan visas. Inget ljud.</small></span></label>
+        <label class="check"><input type="checkbox" id="setFinal" checked>
+          <span>Slutfråga<small>Alla lag svarar på papper när brädet är klart.</small></span></label>
+      </div>
+    </div>
+
+    <p class="msg" id="startMsg" role="status" aria-live="polite"></p>
+    <div class="start-actions">
+      <button type="button" class="btn btn-primary btn-large" id="btnStart">Starta</button>
+      <button type="button" class="btn btn-large" id="btnResume" hidden>Fortsätt förra spelet</button>
+    </div>
+    <p class="saved-note" id="resumeNote" hidden></p>
+  </div>
+</section>
+
+<!-- ======================= SPELBRÄDA ======================= -->
+<section id="view-game" hidden aria-labelledby="gameTitle">
+  <div class="topbar">
+    <div>
+      <h1 id="gameTitle"></h1>
+      <p class="sub"><span id="gameSub"></span> · <span class="status" id="statusText"></span></p>
+    </div>
+    <div class="tools">
+      <label class="toggle"><input type="checkbox" id="teacherView"> Lärarvy</label>
+      <button type="button" class="btn" id="btnFullscreen">Helskärm</button>
+      <button type="button" class="btn" id="btnEndGame">Avsluta spelet</button>
+    </div>
+  </div>
+  <div id="board" role="grid" aria-label="Spelbräda"></div>
+  <div id="allDone" class="all-done" hidden>
+    <span>Alla rutor är klara.</span>
+    <button type="button" class="btn btn-primary btn-large" id="btnAfterBoard">Till slutfrågan</button>
+  </div>
+</section>
+
+<!-- ======================= SLUTFRÅGA ======================= -->
+<section id="view-final" hidden aria-labelledby="finalTitle">
+  <div class="final-body">
+    <h2 class="final-title" id="finalTitle">Slutfråga</h2>
+    <p class="rule" id="finalRule"></p>
+    <p class="q" id="finalQ"></p>
+    <p class="instr" id="finalInstr">Varje lag skriver sitt svar på papper. Läraren visar svaret när alla är klara.</p>
+    <button type="button" class="btn btn-primary btn-large" id="btnFinalReveal">Visa svar <kbd>mellanslag</kbd></button>
+    <div id="finalAnswerWrap" hidden style="width:100%;max-width:1500px;display:flex;flex-direction:column;gap:20px;align-items:center">
+      <div class="answer"><p class="answer-label">Svar</p><p class="answer-text" id="finalA"></p></div>
+      <fieldset style="border:none;padding:0;margin:0;width:100%">
+        <legend class="instr" style="margin:0 auto 10px">Kryssa i de lag som hade rätt:</legend>
+        <div class="final-checks" id="finalChecks"></div>
+      </fieldset>
+      <button type="button" class="btn btn-primary btn-large" id="btnFinalScore">Dela ut poäng och visa resultat</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= POÄNGTAVLA (bräda + slutfråga) ======================= -->
+<footer id="scoreArea" hidden style="padding:0 18px 14px">
+  <div id="scoreboard" aria-label="Poängtavla"></div>
+</footer>
+
+<!-- ======================= SLUTSKÄRM ======================= -->
+<section id="view-end" hidden aria-labelledby="endTitle">
+  <div class="end-wrap">
+    <h2 class="end-title" id="endTitle">Slutresultat</h2>
+    <p class="winner" id="winnerText"></p>
+    <ol class="ranking" id="ranking"></ol>
+    <div class="end-actions">
+      <button type="button" class="btn btn-primary btn-large" id="btnPlayAgain">Spela igen</button>
+      <button type="button" class="btn btn-large" id="btnNewStart">Ny start</button>
+    </div>
+    <p class="saved-note">"Spela igen" behåller lag, kategorier och inställningar. "Ny start" går tillbaka till startskärmen.</p>
+  </div>
+</section>
+
+<!-- ======================= ÖVERLÄGG (fråga) ======================= -->
+<div id="overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ovMeta" tabindex="-1">
+  <div class="ov-top">
+    <p class="ov-meta" id="ovMeta"></p>
+    <div class="timer" id="ovTimer" hidden aria-live="off">
+      <div class="timer-track" aria-hidden="true"><div class="timer-fill" id="ovTimerFill"></div></div>
+      <span id="ovTimerText"></span>
+    </div>
+    <button type="button" class="btn" id="ovClose">Avbryt <kbd>Esc</kbd></button>
+  </div>
+
+  <div class="ov-body">
+    <div class="ov-inner" id="ovDouble" hidden>
+      <p class="double-title">Dubbel poäng</p>
+      <p class="double-text" id="ovDoubleText"></p>
+      <label class="double-text" for="ovDoubleTeam" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center">
+        Vilket lag valde rutan?
+        <select id="ovDoubleTeam" class="select-inline"></select>
+      </label>
+      <button type="button" class="btn btn-primary btn-large" id="ovShowQ">Visa frågan</button>
+    </div>
+
+    <div class="ov-inner" id="ovQuestion" hidden>
+      <p class="tag" id="ovDoubleTag" hidden></p>
+      <p class="q" id="ovQ"></p>
+      <div class="answer" id="ovAnswer" hidden>
+        <p class="answer-label" id="ovAnswerLabel">Svar</p>
+        <p class="answer-text" id="ovA"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ov-actions">
+    <button type="button" class="btn btn-primary btn-large" id="ovReveal" hidden>Visa svar <kbd>mellanslag</kbd></button>
+    <div id="ovJudge" hidden style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px">
+      <div class="judge-grid" id="ovTeams"></div>
+      <button type="button" class="btn btn-large" id="ovNone">Ingen svarade</button>
+      <p class="keys-help" id="ovKeysHelp"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+function smartBack(e) {
+  if (e) e.preventDefault();
+  try {
+    if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+      history.back();
+      return;
+    }
+  } catch (err) {}
+  window.location.href = 'sh1a2_samhallsekonomi.html';
+}
+
+(function () {
+  'use strict';
+
+  /* ---------------- Konstanter ---------------- */
+  var DATA = JEOPARDY_DATA;
+  var CATS = DATA.kategorier;
+  var STORAGE_KEY = 'sh1a2_ekonomiskpolitik_jeopardy_v1';
+  var DATA_SIG = CATS.map(function (c) { return c.namn + ':' + c.fragor.length; }).join('|');
+  var MIN_TEAMS = 2, MAX_TEAMS = 6, DEFAULT_TEAMS = 3, MIN_CATS = 3;
+  var TIMER_SECONDS = 30, DOUBLE_COUNT = 2, FINAL_MIN = 500;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function fmt(n) {
+    var abs = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return (n < 0 ? '−' : '') + abs;
+  }
+  function signed(n) { return (n > 0 ? '+' : '') + fmt(n); }
+  function cellKey(c, r) { return c + '-' + r; }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  /* ---------------- Lagring (spelet fungerar utan) ---------------- */
+  function loadSaved() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || s.sig !== DATA_SIG || !Array.isArray(s.teams) || !Array.isArray(s.activeCats)) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function save() {
+    if (!state) return;
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function clearSaved() {
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  /* ---------------- Tillstånd ---------------- */
+  var state = null;      // sparas
+  var ov = null;         // överläggets tillfälliga läge, sparas inte
+  var timerId = null;
+
+  /* ================= STARTSKÄRM ================= */
+  var typedNames = [];
+
+  function initStart() {
+    $('startKicker').textContent = DATA.undertitel;
+    $('startTitle').textContent = DATA.titel;
+    document.title = 'Jeopardy – ' + DATA.titel;
+
+    var sel = $('teamCount');
+    sel.innerHTML = '';
+    for (var n = MIN_TEAMS; n <= MAX_TEAMS; n++) {
+      var o = document.createElement('option');
+      o.value = n; o.textContent = n + ' lag';
+      sel.appendChild(o);
+    }
+    sel.addEventListener('change', function () { captureNames(); renderTeamInputs(+sel.value); });
+
+    $('catChecks').innerHTML = CATS.map(function (c, i) {
+      return '<label class="check"><input type="checkbox" class="cat-check" value="' + i + '" checked>' +
+             '<span>' + esc(c.namn) + '</span></label>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.cat-check'), function (cb) {
+      cb.addEventListener('change', validateStart);
+    });
+
+    $('btnStart').addEventListener('click', startFromForm);
+    $('btnResume').addEventListener('click', resumeSaved);
+  }
+
+  function setStartForm(setup) {
+    typedNames = setup.names.slice();
+    $('teamCount').value = setup.names.length;
+    renderTeamInputs(setup.names.length);
+    Array.prototype.forEach.call(document.querySelectorAll('.cat-check'), function (cb) {
+      cb.checked = setup.activeCats.indexOf(+cb.value) !== -1;
+    });
+    $('setNegative').checked = setup.settings.negative;
+    $('setDoubles').checked = setup.settings.doubles;
+    $('setTimer').checked = setup.settings.timer;
+    $('setFinal').checked = setup.settings.final;
+    validateStart();
+  }
+
+  function defaultSetup() {
+    var names = [];
+    for (var i = 0; i < DEFAULT_TEAMS; i++) names.push('');
+    return {
+      names: names,
+      activeCats: CATS.map(function (_, i) { return i; }),
+      settings: { negative: false, doubles: true, timer: false, final: true }
+    };
+  }
+
+  function captureNames() {
+    Array.prototype.forEach.call(document.querySelectorAll('.team-input'), function (inp, i) {
+      typedNames[i] = inp.value;
+    });
+  }
+
+  function renderTeamInputs(count) {
+    var html = '';
+    for (var i = 0; i < count; i++) {
+      var v = typedNames[i] || '';
+      html += '<div class="field"><label for="teamName' + i + '">Lag ' + (i + 1) + '</label>' +
+              '<input type="text" class="team-input" id="teamName' + i + '" maxlength="24" ' +
+              'placeholder="Lag ' + (i + 1) + '" value="' + esc(v) + '" autocomplete="off"></div>';
+    }
+    $('teamInputs').innerHTML = html;
+  }
+
+  function selectedCats() {
+    var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.cat-check'), function (cb) {
+      if (cb.checked) out.push(+cb.value);
+    });
+    return out;
+  }
+
+  function validateStart() {
+    var n = selectedCats().length;
+    var ok = n >= MIN_CATS;
+    $('btnStart').disabled = !ok;
+    $('startMsg').textContent = ok ? '' : 'Välj minst ' + MIN_CATS + ' kategorier för att kunna starta (nu: ' + n + ').';
+    return ok;
+  }
+
+  function startFromForm() {
+    if (!validateStart()) return;
+    captureNames();
+    var count = +$('teamCount').value;
+    var names = [];
+    for (var i = 0; i < count; i++) {
+      var v = (typedNames[i] || '').trim();
+      names.push(v || ('Lag ' + (i + 1)));
+    }
+    newGame({
+      names: names,
+      activeCats: selectedCats(),
+      settings: {
+        negative: $('setNegative').checked,
+        doubles: $('setDoubles').checked,
+        timer: $('setTimer').checked,
+        final: $('setFinal').checked
+      }
+    }, false);
+  }
+
+  function pickDoubles(activeCats, enabled) {
+    if (!enabled) return [];
+    var keys = [];
+    activeCats.forEach(function (c) {
+      CATS[c].fragor.forEach(function (_, r) { keys.push(cellKey(c, r)); });
+    });
+    return shuffle(keys).slice(0, DOUBLE_COUNT);
+  }
+
+  function newGame(setup, keepTeacherView) {
+    state = {
+      sig: DATA_SIG,
+      phase: 'board',
+      teams: setup.names.map(function (n) { return { name: n, score: 0, last: null }; }),
+      settings: {
+        negative: !!setup.settings.negative,
+        doubles: !!setup.settings.doubles,
+        timer: !!setup.settings.timer,
+        final: !!setup.settings.final
+      },
+      activeCats: setup.activeCats.slice(),
+      used: {},
+      doubles: pickDoubles(setup.activeCats, setup.settings.doubles),
+      current: null,
+      teacherView: keepTeacherView ? !!(state && state.teacherView) : false,
+      final: { points: null, revealed: false, done: false }
+    };
+    save();
+    showPhase();
+  }
+
+  function resumeSaved() {
+    var s = loadSaved();
+    if (!s) { refreshResume(); return; }
+    state = s;
+    showPhase();
+  }
+
+  function refreshResume() {
+    var s = loadSaved();
+    var can = !!(s && (s.phase === 'board' || s.phase === 'final'));
+    $('btnResume').hidden = !can;
+    $('resumeNote').hidden = !can;
+    if (can) {
+      $('resumeNote').textContent = 'Sparat spel: ' + s.teams.map(function (t) {
+        return t.name + ' ' + fmt(t.score);
+      }).join(', ') + '.';
+    }
+  }
+
+  /* ================= FASER ================= */
+  function showPhase() {
+    var p = state ? state.phase : 'start';
+    $('view-start').hidden = p !== 'start';
+    $('view-game').hidden = p !== 'board';
+    $('view-final').hidden = p !== 'final';
+    $('view-end').hidden = p !== 'end';
+    $('scoreArea').hidden = !(p === 'board' || p === 'final');
+    document.body.classList.toggle('layout-game', p === 'board');
+    document.body.classList.toggle('layout-final', p === 'final');
+    if (p === 'start') { refreshResume(); }
+    if (p === 'board') { renderBoard(); renderScores(); }
+    if (p === 'final') { renderFinal(); renderScores(); }
+    if (p === 'end') { renderEnd(); }
+    window.scrollTo(0, 0);
+  }
+
+  /* ================= BRÄDA ================= */
+  function boardRows() {
+    return state.activeCats.reduce(function (m, c) { return Math.max(m, CATS[c].fragor.length); }, 0);
+  }
+  function totalCells() {
+    return state.activeCats.reduce(function (s, c) { return s + CATS[c].fragor.length; }, 0);
+  }
+  function usedCells() {
+    var n = 0;
+    state.activeCats.forEach(function (c) {
+      CATS[c].fragor.forEach(function (_, r) { if (state.used[cellKey(c, r)]) n++; });
+    });
+    return n;
+  }
+
+  function renderBoard() {
+    $('gameTitle').textContent = DATA.titel;
+    $('gameSub').textContent = DATA.undertitel;
+    $('teacherView').checked = !!state.teacherView;
+
+    var board = $('board');
+    var cats = state.activeCats;
+    var rows = boardRows();
+    board.style.gridTemplateColumns = 'repeat(' + cats.length + ', minmax(0, 1fr))';
+    board.style.gridTemplateRows = 'auto repeat(' + rows + ', minmax(0, 1fr))';
+
+    var html = '';
+    cats.forEach(function (c) {
+      html += '<div class="cat-head" role="columnheader">' + esc(CATS[c].namn) + '</div>';
+    });
+    for (var r = 0; r < rows; r++) {
+      cats.forEach(function (c) {
+        var q = CATS[c].fragor[r];
+        if (!q) { html += '<div></div>'; return; }
+        var used = !!state.used[cellKey(c, r)];
+        if (used) {
+          html += '<button type="button" class="cell used" disabled data-c="' + c + '" data-r="' + r + '" aria-label="' + esc(CATS[c].namn) + ', ' + q.poang + ' poäng, klar">' +
+                  '<span class="pts">' + q.poang + '</span><span class="done">Klar</span></button>';
+        } else {
+          html += '<button type="button" class="cell" data-c="' + c + '" data-r="' + r + '" aria-label="' + esc(CATS[c].namn) + ', ' + q.poang + ' poäng">' +
+                  '<span class="pts">' + q.poang + '</span></button>';
+        }
+      });
+    }
+    board.innerHTML = html;
+
+    var total = totalCells(), used = usedCells();
+    $('statusText').textContent = 'Rutor kvar: ' + (total - used) + ' av ' + total;
+    var done = used >= total;
+    $('allDone').hidden = !done;
+    $('btnAfterBoard').textContent = (state.settings.final && !state.final.done) ? 'Till slutfrågan' : 'Visa resultat';
+  }
+
+  /* ================= POÄNGTAVLA ================= */
+  function renderScores() {
+    var sb = $('scoreboard');
+    sb.style.gridTemplateColumns = 'repeat(' + Math.min(state.teams.length, 6) + ', minmax(0, 1fr))';
+    sb.innerHTML = state.teams.map(function (t, i) {
+      var cur = state.current === i;
+      return '<div class="team' + (cur ? ' is-current' : '') + '">' +
+        '<div class="team-top">' +
+          '<button type="button" class="team-name" data-current="' + i + '" title="Markera som laget som väljer nästa ruta">' +
+            (i + 1) + '. ' + esc(t.name) + '</button>' +
+          (cur ? '<span class="badge">Väljer nu</span>' : '') +
+        '</div>' +
+        '<div class="team-mid"><span class="team-score" aria-label="Poäng">' + fmt(t.score) + '</span>' +
+          '<span class="team-last">' + (t.last !== null && t.last !== undefined ? 'Senast: ' + signed(t.last) : '') + '</span></div>' +
+        '<div class="team-adj">' +
+          '<button type="button" data-adj="100" data-i="' + i + '" aria-label="Lägg till 100 poäng för ' + esc(t.name) + '">+100</button>' +
+          '<button type="button" data-adj="-100" data-i="' + i + '" aria-label="Dra av 100 poäng för ' + esc(t.name) + '">−100</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function addPoints(i, d) {
+    state.teams[i].score += d;
+    state.teams[i].last = d;
+  }
+
+  /* ================= ÖVERLÄGG ================= */
+  function openCell(c, r) {
+    if (!state || state.phase !== 'board' || ov) return;
+    var key = cellKey(c, r);
+    if (state.used[key]) return;
+    var q = CATS[c].fragor[r];
+    ov = {
+      c: c, r: r, key: key, q: q,
+      double: state.doubles.indexOf(key) !== -1,
+      stage: '', revealed: false, judged: {},
+      chooser: state.current !== null ? state.current : 0,
+      returnFocus: document.activeElement
+    };
+    $('ovMeta').textContent = CATS[c].namn + ' · ' + q.poang + ' poäng';
+    $('overlay').hidden = false;
+    $('ovJudge').hidden = true;
+    $('ovReveal').hidden = true;
+    $('ovTimer').hidden = true;
+    setCloseLabel();
+
+    if (ov.double) {
+      ov.stage = 'double';
+      $('ovQuestion').hidden = true;
+      $('ovDouble').hidden = false;
+      $('ovDoubleText').textContent = 'Laget som valde rutan får ' + fmt(q.poang * 2) + ' poäng vid rätt svar.';
+      var sel = $('ovDoubleTeam');
+      sel.innerHTML = state.teams.map(function (t, i) {
+        return '<option value="' + i + '"' + (i === ov.chooser ? ' selected' : '') + '>' + esc(t.name) + '</option>';
+      }).join('');
+      $('ovShowQ').focus();
+    } else {
+      showQuestion();
+    }
+  }
+
+  function showQuestion() {
+    if (!ov) return;
+    if (ov.double) {
+      ov.chooser = +$('ovDoubleTeam').value;
+      state.current = ov.chooser;
+      save();
+      renderScores();
+      $('ovMeta').textContent = CATS[ov.c].namn + ' · ' + ov.q.poang + ' poäng · Dubbel poäng';
+      $('ovDoubleTag').textContent = 'Dubbel poäng: ' + state.teams[ov.chooser].name + ' svarar · ' + fmt(ov.q.poang * 2) + ' poäng';
+      $('ovDoubleTag').hidden = false;
+    } else {
+      $('ovDoubleTag').hidden = true;
+    }
+    ov.stage = 'question';
+    $('ovDouble').hidden = true;
+    $('ovQuestion').hidden = false;
+    $('ovQ').textContent = ov.q.fraga;
+    $('ovA').textContent = ov.q.svar;
+    applyTeacherView();
+    $('ovReveal').hidden = false;
+    if (state.settings.timer) startTimer();
+    $('overlay').focus();
+  }
+
+  function applyTeacherView() {
+    if (!ov || ov.stage !== 'question') return;
+    $('ovAnswer').hidden = !state.teacherView;
+    $('ovAnswer').classList.toggle('teacher', !!state.teacherView);
+    $('ovAnswerLabel').textContent = 'Svar (lärarvy)';
+  }
+
+  function reveal() {
+    if (!ov || ov.stage !== 'question') return;
+    ov.stage = 'answer';
+    ov.revealed = true;
+    stopTimer();
+    $('ovTimer').hidden = true;
+    $('ovAnswer').hidden = false;
+    $('ovAnswer').classList.remove('teacher');
+    $('ovAnswerLabel').textContent = 'Svar';
+    $('ovReveal').hidden = true;
+    $('ovJudge').hidden = false;
+    renderJudge();
+    setCloseLabel();
+    $('overlay').focus();
+  }
+
+  function eligibleTeams() {
+    if (ov.double) return [ov.chooser];
+    return state.teams.map(function (_, i) { return i; });
+  }
+
+  function cellValue() { return ov.q.poang * (ov.double ? 2 : 1); }
+
+  function renderJudge() {
+    var pts = cellValue();
+    var teams = eligibleTeams();
+    var grid = $('ovTeams');
+    grid.style.gridTemplateColumns = 'repeat(' + Math.min(teams.length, 6) + ', minmax(0, 1fr))';
+    if (teams.length === 1) grid.style.maxWidth = '520px'; else grid.style.maxWidth = '';
+    grid.innerHTML = teams.map(function (i) {
+      var t = state.teams[i];
+      var j = ov.judged[i];
+      var body;
+      if (j === 'fel') {
+        body = '<div class="judge-state">Fel svar' + (state.settings.negative ? ' (' + signed(-pts) + ')' : '') + '</div>';
+      } else {
+        body = '<div class="judge-btns">' +
+          '<button type="button" class="btn btn-primary" data-judge="ratt" data-i="' + i + '" aria-label="Rätt svar, ' + esc(t.name) + ', ' + signed(pts) + ' poäng">Rätt <kbd>' + (i + 1) + '</kbd></button>' +
+          '<button type="button" class="btn" data-judge="fel" data-i="' + i + '" aria-label="Fel svar, ' + esc(t.name) + '">Fel</button>' +
+          '</div>';
+      }
+      return '<div class="judge"><div class="judge-name">' + (i + 1) + '. ' + esc(t.name) + '</div>' + body + '</div>';
+    }).join('');
+
+    var help = 'Rätt ger ' + signed(pts) + ' poäng. ';
+    help += state.settings.negative ? 'Fel drar ' + fmt(pts) + ' poäng. ' : 'Fel ger inga minuspoäng. ';
+    help += 'Siffertangent ' + (ov.double ? (ov.chooser + 1) : ('1–' + state.teams.length)) + ' = Rätt. Esc stänger.';
+    $('ovKeysHelp').textContent = help;
+  }
+
+  function judge(i, correct) {
+    if (!ov || ov.stage !== 'answer') return;
+    if (eligibleTeams().indexOf(i) === -1 || ov.judged[i]) return;
+    var pts = cellValue();
+    state.used[ov.key] = true;   // markeras direkt så att poäng inte kan delas ut två gånger
+    if (correct) {
+      addPoints(i, pts);
+      state.current = i;
+      save();
+      closeOverlay();
+    } else {
+      ov.judged[i] = 'fel';
+      if (state.settings.negative) addPoints(i, -pts);
+      save();
+      renderJudge();
+      renderScores();
+      $('overlay').focus();
+    }
+  }
+
+  function noneAnswered() {
+    if (!ov) return;
+    state.used[ov.key] = true;
+    save();
+    closeOverlay();
+  }
+
+  function cancelOrClose() {
+    if (!ov) return;
+    if (ov.revealed || Object.keys(ov.judged).length) noneAnswered();
+    else closeOverlay();   // avbryt: rutan förblir öppen
+  }
+
+  function setCloseLabel() {
+    $('ovClose').innerHTML = (ov && ov.revealed ? 'Stäng' : 'Avbryt') + ' <kbd>Esc</kbd>';
+  }
+
+  function closeOverlay() {
+    stopTimer();
+    var rf = ov && ov.returnFocus;
+    ov = null;
+    $('overlay').hidden = true;
+    renderBoard();
+    renderScores();
+    if (rf && document.body.contains(rf) && !rf.disabled) rf.focus();
+    else {
+      var firstOpen = document.querySelector('#board .cell:not(.used)');
+      if (firstOpen) firstOpen.focus(); else if (!$('allDone').hidden) $('btnAfterBoard').focus();
+    }
+  }
+
+  /* ---------------- Timer ---------------- */
+  function startTimer() {
+    stopTimer();
+    var endAt = Date.now() + TIMER_SECONDS * 1000;
+    $('ovTimer').hidden = false;
+    var tick = function () {
+      var leftMs = Math.max(0, endAt - Date.now());
+      var left = Math.ceil(leftMs / 1000);
+      $('ovTimerFill').style.width = (leftMs / (TIMER_SECONDS * 1000) * 100) + '%';
+      $('ovTimerText').textContent = left > 0 ? left + ' s kvar' : 'Tiden är ute';
+      if (leftMs <= 0) stopTimer();
+    };
+    tick();
+    timerId = setInterval(tick, 250);
+  }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
+
+  /* ================= SLUTFRÅGA ================= */
+  function afterBoard() {
+    if (state.settings.final && !state.final.done) goFinal();
+    else goEnd();
+  }
+
+  function goFinal() {
+    if (state.final.points === null) {
+      var leader = Math.max.apply(null, state.teams.map(function (t) { return t.score; }));
+      var half = Math.ceil(Math.max(0, leader) / 2 / 100) * 100;
+      state.final.points = Math.max(FINAL_MIN, half);
+      state.final.leader = leader;
+    }
+    state.phase = 'final';
+    save();
+    showPhase();
+  }
+
+  function renderFinal() {
+    var f = state.final;
+    $('finalRule').textContent = 'Regel: rätt svar ger hälften av det ledande lagets poäng, dock minst ' + fmt(FINAL_MIN) +
+      '. Nu: ' + fmt(f.points) + ' poäng. Fel svar ger 0.';
+    $('finalQ').textContent = DATA.slutfraga.fraga;
+    $('finalA').textContent = DATA.slutfraga.svar;
+    $('btnFinalReveal').hidden = !!f.revealed;
+    $('finalInstr').hidden = !!f.revealed;
+    $('finalAnswerWrap').hidden = !f.revealed;
+    $('finalChecks').innerHTML = state.teams.map(function (t, i) {
+      return '<label class="check"><input type="checkbox" class="final-check" value="' + i + '">' +
+             '<span>' + esc(t.name) + ' hade rätt</span></label>';
+    }).join('');
+  }
+
+  function finalReveal() {
+    if (state.phase !== 'final' || state.final.revealed) return;
+    state.final.revealed = true;
+    save();
+    renderFinal();
+    var first = document.querySelector('.final-check');
+    if (first) first.focus();
+  }
+
+  function finalScore() {
+    if (state.final.done) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.final-check'), function (cb) {
+      if (cb.checked) addPoints(+cb.value, state.final.points);
+    });
+    state.final.done = true;
+    goEnd();
+  }
+
+  /* ================= SLUTSKÄRM ================= */
+  function goEnd() {
+    state.phase = 'end';
+    save();
+    showPhase();
+  }
+
+  function renderEnd() {
+    var order = state.teams.map(function (t, i) { return { t: t, i: i }; })
+      .sort(function (a, b) { return b.t.score - a.t.score || a.i - b.i; });
+    var top = order[0].t.score;
+    var winners = order.filter(function (o) { return o.t.score === top; }).map(function (o) { return o.t.name; });
+    $('winnerText').textContent = winners.length === 1
+      ? 'Vinnare: ' + winners[0]
+      : 'Delad seger: ' + winners.slice(0, -1).join(', ') + ' och ' + winners[winners.length - 1];
+
+    var rank = 0, prev = null;
+    $('ranking').innerHTML = order.map(function (o, idx) {
+      if (o.t.score !== prev) { rank = idx + 1; prev = o.t.score; }
+      var isWin = o.t.score === top;
+      return '<li class="' + (isWin ? 'first' : '') + '">' +
+        '<span class="rank">' + rank + '.</span>' +
+        '<span class="r-name">' + (isWin ? '<small>Vinnare</small>' : '') + esc(o.t.name) + '</span>' +
+        '<span class="r-score">' + fmt(o.t.score) + ' p</span></li>';
+    }).join('');
+    $('btnPlayAgain').focus();
+  }
+
+  function playAgain() {
+    newGame({
+      names: state.teams.map(function (t) { return t.name; }),
+      activeCats: state.activeCats,
+      settings: state.settings
+    }, true);
+  }
+
+  function newStart() {
+    clearSaved();
+    state = null;
+    typedNames = [];
+    setStartForm(defaultSetup());
+    showPhase();
+  }
+
+  /* ================= HÄNDELSER ================= */
+  function bind() {
+    $('board').addEventListener('click', function (e) {
+      var b = e.target.closest('.cell');
+      if (!b || b.disabled || b.classList.contains('used')) return;
+      openCell(+b.getAttribute('data-c'), +b.getAttribute('data-r'));
+    });
+
+    $('scoreboard').addEventListener('click', function (e) {
+      var adj = e.target.closest('[data-adj]');
+      if (adj) {
+        addPoints(+adj.getAttribute('data-i'), +adj.getAttribute('data-adj'));
+        save(); renderScores();
+        return;
+      }
+      var cur = e.target.closest('[data-current]');
+      if (cur) {
+        state.current = +cur.getAttribute('data-current');
+        save(); renderScores();
+      }
+    });
+
+    $('teacherView').addEventListener('change', function () {
+      state.teacherView = this.checked;
+      save();
+      applyTeacherView();
+    });
+
+    $('btnFullscreen').addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', function () {
+      $('btnFullscreen').textContent = document.fullscreenElement ? 'Lämna helskärm' : 'Helskärm';
+    });
+
+    $('btnEndGame').addEventListener('click', function () {
+      var ok = true;
+      try { ok = window.confirm('Avsluta spelet och visa resultatet?'); } catch (e) {}
+      if (ok) goEnd();
+    });
+    $('btnAfterBoard').addEventListener('click', afterBoard);
+
+    $('ovShowQ').addEventListener('click', showQuestion);
+    $('ovReveal').addEventListener('click', reveal);
+    $('ovNone').addEventListener('click', noneAnswered);
+    $('ovClose').addEventListener('click', cancelOrClose);
+    $('ovTeams').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-judge]');
+      if (!b) return;
+      judge(+b.getAttribute('data-i'), b.getAttribute('data-judge') === 'ratt');
+    });
+
+    $('btnFinalReveal').addEventListener('click', finalReveal);
+    $('btnFinalScore').addEventListener('click', finalScore);
+    $('btnPlayAgain').addEventListener('click', playAgain);
+    $('btnNewStart').addEventListener('click', newStart);
+
+    document.addEventListener('keydown', onKey);
+  }
+
+  function isTyping(el) {
+    if (!el) return false;
+    var tag = el.tagName;
+    return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+  }
+
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var space = e.key === ' ' || e.code === 'Space';
+
+    if (ov) {
+      if (e.key === 'Escape') { e.preventDefault(); cancelOrClose(); return; }
+      if (ov.stage === 'question' && space) { e.preventDefault(); reveal(); return; }
+      if (ov.stage === 'answer') {
+        if (space && e.target === $('overlay')) { e.preventDefault(); return; }
+        if (/^[1-6]$/.test(e.key)) {
+          e.preventDefault();
+          judge(+e.key - 1, true);
+        }
+      }
+      return;
+    }
+
+    if (state && state.phase === 'final' && !state.final.revealed && space && !isTyping(e.target)) {
+      e.preventDefault();
+      finalReveal();
+    }
+  }
+
+  function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    } catch (e) {}
+  }
+
+  /* ================= START ================= */
+  initStart();
+  setStartForm(defaultSetup());
+  bind();
+  showPhase();
+})();
+</script>
+</body>
+</html>
