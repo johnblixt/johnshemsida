@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d9488">
+<title>LLYU73 · Delkurs 2 · Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: 'Fredoka', sans-serif; background: #f0fdfa; -webkit-tap-highlight-color: transparent; }
+  .flip-card { perspective: 1000px; height: min(62vh, 480px); min-height: 340px; width: 100%; cursor: pointer; }
+  .flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+  .flipped-classes { transform: rotateY(180deg); }
+  .flip-card-front, .flip-card-back { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; padding: 1.5rem; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+  .flip-card-front { background: #0d9488; color: #fff; align-items: center; justify-content: center; text-align: center; }
+  .flip-card-back { transform: rotateY(180deg); background: #fff; border: 3px solid #0d9488; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; text-align: left; }
+  textarea:focus, button:focus-visible, input:focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .flip-card-inner { transition: none; } }
+</style>
+</head>
+<body class="text-slate-800">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo } = React;
+
+const P = '#0d9488';
+const STORE_KEY = 'llyu73_begrepp_kan';
+
+/* Genererad ur llyu73_begrepp.md – 31 kort (del A 1–20, del D 54–64) */
+const concepts = [
+  {"nr":1,"term":"Den allmänna kommunala kompetensen","fraga":"Vad innebär den allmänna kommunala kompetensen?","svar":"Kommuner och regioner får själva sköta angelägenheter av allmänt intresse som har anknytning till kommunens eller regionens område eller medlemmar. Åtgärder som faller utanför det allmänna intresset är inte tillåtna.","lagrum":"2 kap. 1 § KL","tenta":"2024-06-02, fråga 1a"},
+  {"nr":2,"term":"Klagorätt","fraga":"Vad innebär klagorätt?","svar":"Vem som får överklaga ett beslut. Vid förvaltningsbesvär får beslutet överklagas av den som det angår, om det har gått hen emot. Speciallag kan ställa andra krav, och vid laglighetsprövning gäller kommunallagens regel.","lagrum":"42 § FL; 13 kap. 1 § KL (laglighetsprövning)","tenta":"2024-06-02, fråga 1b"},
+  {"nr":3,"term":"Absoluta fri- och rättigheter","fraga":"Vad är absoluta fri- och rättigheter?","svar":"Rättigheter som inte får begränsas genom vanlig lag, bara genom grundlagsändring (eller om Sverige lämnar Europakonventionen). Det gäller alla fri- och rättigheter som inte räknas upp i 2 kap. 20 § RF. Exempel: förbudet mot dödsstraff och religionsfriheten.","lagrum":"2 kap. 20 § RF (motsatsvis); 2 kap. 4 § RF; 2 kap. 1 § 1 st. 6 p. RF","tenta":"2024-06-02, fråga 1c"},
+  {"nr":4,"term":"Relativa fri- och rättigheter","fraga":"Vad är relativa fri- och rättigheter?","svar":"Grundlagsfästa rättigheter som ändå får begränsas genom lag. Det är de rättigheter som räknas upp i 2 kap. 20 § RF.","lagrum":"2 kap. 20 § RF","tenta":"2024-06-02, fråga 1d"},
+  {"nr":5,"term":"Tvångsvård","fraga":"Vad är tvångsvård?","svar":"Vård som ges utan den enskildes samtycke: samhället omhändertar personen med tvång för att ge vård. Exempel: missbruk (LVM), allvarlig psykisk störning (LPT) och barn som far illa (LVU).","lagrum":"LVM, LPT, LVU","tenta":"2024-06-02, fråga 1e"},
+  {"nr":6,"term":"Förvaltningsbeslut","fraga":"Vad är ett förvaltningsbeslut?","svar":"Ett uttalande från en myndighet som är tänkt att styra hur förvaltningen eller enskilda ska handla. Det kan vara formlöst eller formbundet, individuellt eller generellt, och gynnande eller betungande.","lagrum":"Lundell & Strömberg, Allmän förvaltningsrätt, s. 60 ff.","tenta":"2024-08-11, fråga 1f"},
+  {"nr":7,"term":"Förhandsavgörande","fraga":"Vad är ett förhandsavgörande?","svar":"EU-domstolen förklarar, på begäran av en nationell domstol, hur en EU-rättslig bestämmelse ska tolkas och tillämpas. Avgörandet är bindande och den nationella domstolen måste följa det.","lagrum":"Typsvaret anger inget lagrum","tenta":"2024-08-11, fråga 1g"},
+  {"nr":8,"term":"Efterforskningsförbudet","fraga":"Vad innebär efterforskningsförbudet?","svar":"En myndighet får inte, på grund av att någon begär ut en allmän handling, ta reda på vem personen är eller varför hen vill ha handlingen. Undantaget är när uppgiften behövs för att pröva om det finns hinder mot att lämna ut handlingen.","lagrum":"2 kap. 18 § TF (även 3 kap. 5 § TF och 2 kap. 5 § YGL godtogs)","tenta":"2024-08-11, fråga 1h"},
+  {"nr":9,"term":"Rättssäkerhet","fraga":"Vad innebär rättssäkerhet?","svar":"Ett brett begrepp med förutsebarhet som kärna: man ska kunna förutse hur reglerna tillämpas, och lika fall ska behandlas lika. Hit hör också legalitetsprincipen, skydd mot godtycke och opartiska, oberoende domstolar.","lagrum":"1 kap. 1 § RF; 5 § FL; se även 1 kap. 9 § och 2 kap. 9–11 §§ RF, art. 6–7 EKMR","tenta":"2024-08-11, fråga 1i"},
+  {"nr":10,"term":"Omprövning","fraga":"Vad innebär omprövning?","svar":"Myndigheten prövar sitt eget beslut på nytt för att eventuellt ändra det.","lagrum":"37–38 §§ FL","tenta":"2024-08-11, fråga 1j"},
+  {"nr":11,"term":"Proportionalitetsprincipen","fraga":"Vad innebär proportionalitetsprincipen?","svar":"En åtgärd får inte gå längre än vad som behövs för ändamålet. Den ska vara lämplig och rimlig, det ska inte finnas något mindre ingripande alternativ, och den får inte orsaka de berörda större skada än syftet motiverar.","lagrum":"T.ex. 5 § FL","tenta":"2024-12-15, fråga 1"},
+  {"nr":12,"term":"Självständighetsprincipen","fraga":"Vad innebär självständighetsprincipen?","svar":"Domstolarna och förvaltningsmyndigheterna är självständiga i förhållande till regeringen och riksdagen när de utövar myndighet och fattar beslut som gäller enskilda.","lagrum":"11 kap. 3 § RF; 12 kap. 2 § RF","tenta":"2024-12-15, fråga 1"},
+  {"nr":13,"term":"Kommunikationsprincipen","fraga":"Vad innebär kommunikationsprincipen?","svar":"Myndigheten ska se till att den enskilde får veta när nytt material kommer in i ärendet, och får tillfälle att yttra sig över det.","lagrum":"25 § FL","tenta":"2024-12-15, fråga 1"},
+  {"nr":14,"term":"Självkostnadsprincipen","fraga":"Vad innebär självkostnadsprincipen?","svar":"Kommuner och regioner får inte ta ut högre avgifter än vad tjänsten eller nyttigheten kostar. De får alltså inte gå med vinst på sina invånare.","lagrum":"2 kap. 6 § KL","tenta":"2024-12-15, fråga 1"},
+  {"nr":15,"term":"Lokaliseringsprincipen","fraga":"Vad innebär lokaliseringsprincipen?","svar":"För att en angelägenhet ska ingå i den kommunala kompetensen måste den avse ett intresse som är knutet till kommunen och i någon mening vara avgränsad till kommunens geografiska område.","lagrum":"2 kap. 1 § KL","tenta":"2024-12-15, fråga 1"},
+  {"nr":16,"term":"Jura novit curia","fraga":"Vad betyder jura novit curia?","svar":"\"Domstolen känner rätten.\" Parterna behöver inte bevisa eller argumentera för vilka rättsregler som gäller, och domstolen får tillämpa en regel även om ingen part har åberopat den. Särskilt viktigt i förvaltningsrätten, där många enskilda saknar juridisk kunskap.","lagrum":"Processrättslig princip – typsvaret anger inget lagrum","tenta":"2025-08-17, fråga 1a"},
+  {"nr":17,"term":"Förvaltningsmyndighet","fraga":"Vad är en förvaltningsmyndighet?","svar":"Förenklat en statlig eller kommunal myndighet som ska fullgöra offentlig förvaltning, t.ex. Skatteverket, Försäkringskassan, ambassader och kommunala nämnder. Regeringen och domstolarna är myndigheter men inte förvaltningsmyndigheter. Organ som inte är offentligrättsligt organiserade, t.ex. statliga aktiebolag, faller också utanför.","lagrum":"Typsvaret anger inget lagrum","tenta":"2025-08-17, fråga 1b"},
+  {"nr":18,"term":"Återställande av försutten tid","fraga":"Vad innebär återställande av försutten tid?","svar":"Ett extraordinärt rättsmedel: en begäran om att en missad frist, oftast för att överklaga, ska börja löpa igen. Det kräver laga förfall, alltså en giltig ursäkt som man inte kunde råda över eller räkna med, t.ex. allvarlig sjukdom.","lagrum":"11 kap. 13 § RF; 37 c § FPL","tenta":"2025-08-17, fråga 1c"},
+  {"nr":19,"term":"Rättelse","fraga":"Vad innebär rättelse?","svar":"Myndigheten får rätta en uppenbar oriktighet i ett beslut som beror på skrivfel, räknefel eller liknande förbiseende. Parten ska få yttra sig först, om det inte är obehövligt. Rättelsen får ske till den enskildes nackdel.","lagrum":"36 § FL","tenta":"2025-08-17, fråga 1d"},
+  {"nr":20,"term":"Nämndeman","fraga":"Vad är en nämndeman?","svar":"En lekmannadomare utan juristutbildning, vars röst väger lika tungt som juristdomarens. Nämndemän dömer bl.a. i mål om tvångsvård i förvaltningsrätten. De nomineras av de politiska partierna och ska bidra med erfarenhet och sunt förnuft.","lagrum":"Typsvaret anger inget lagrum","tenta":"2025-08-17, fråga 1e"},
+  {"nr":54,"term":"Negativ och positiv rättskraft","fraga":"Vad är skillnaden mellan negativ och positiv rättskraft?","svar":"Negativ rättskraft: ett gynnande beslut är i princip orubbligt – myndigheten får inte ändra eller återkalla det, så att den enskilde kan lita på beslutet. Ett betungande beslut vinner som utgångspunkt inte rättskraft, så man kan t.ex. ansöka om bistånd igen efter avslag. Positiv rättskraft: beslutet blir styrande för senare avgöranden, t.ex. att ett beviljat medborgarskap läggs till grund i framtida ärenden.","lagrum":"Undantag i 36–38 §§ FL; HFD 2019 ref. 61","tenta":"2024-11-03, fråga 2"},
+  {"nr":55,"term":"Anhängiggörande","fraga":"Vad innebär det att ett mål anhängiggörs, och vilka typer av anhängiggöranden finns det?","svar":"Att ett mål inleds hos en domstol. Sätten är: överklagande (vanligast), ansökan (t.ex. om vård enligt LVU), underställning – beslutet ska prövas av förvaltningsrätten även om ingen överklagar (t.ex. 12 § LPT, 15 § LVM) – och i undantagsfall anmälan.","lagrum":"3 § FPL; 12 § LPT; 15 § LVM","tenta":"2024-11-03, fråga 2"},
+  {"nr":56,"term":"EU-rättens fyra friheter","fraga":"Vilka är EU-rättens fyra grundläggande friheter?","svar":"Fri rörlighet för arbetstagare, varor, tjänster och kapital.","lagrum":"Typsvaret anger inget lagrum","tenta":"2024-11-03, fråga 2"},
+  {"nr":57,"term":"Tre viktiga offentligrättsliga lagar eller konventioner","fraga":"Nämn tre viktiga offentligrättsliga lagar eller konventioner. Varför är de viktiga?","svar":"Inget exakt svar. Exempel: regeringsformen, förvaltningslagen och Europakonventionen. De skyddar medborgarnas fri- och rättigheter och rättssäkerheten, mot åtgärder från staten som saknar stöd i lag eller är oproportionerliga.","lagrum":"RF, FL, EKMR","tenta":"2025-03-23, fråga 3a"},
+  {"nr":58,"term":"Förvaltningsbesvär och laglighetsprövning","fraga":"Vad är skillnaden mellan förvaltningsbesvär och laglighetsprövning (kommunalbesvär)? Vem har klagorätt vid var och en?","svar":"Förvaltningsbesvär: överklagande enligt FL till förvaltningsrätten; beslutet ska kunna påverka någons situation på ett inte obetydligt sätt; klagorätt har den som beslutet angår om det gått hen emot. Domstolen prövar även beslutets lämplighet. Laglighetsprövning: överklagande enligt 13 kap. KL till förvaltningsrätten; bara vissa beslut; klagorätt har varje kommun- eller regionmedlem. Domstolen prövar bara lagligheten och kan bara upphäva beslutet, inte ersätta det.","lagrum":"40–42 §§ FL; 13 kap. 2, 4 och 8 §§ KL; 1 kap. 5 § KL","tenta":"2025-03-23, fråga 3b"},
+  {"nr":59,"term":"Jäv","fraga":"Vad betyder det att någon är jävig?","svar":"Att den som deltar i handläggningen eller beslutet kan antas vara partisk, har ett intresse i saken, eller att det finns någon särskild omständighet som rubbar förtroendet för hens opartiskhet. Syftet är en saklig och objektiv prövning. Den som är jävig får inte delta i handläggningen.","lagrum":"16–18 §§ FL; 5 kap. 47–49 §§ KL; 6 kap. 28–32 §§ KL","tenta":"2025-03-23, fråga 3c"},
+  {"nr":60,"term":"Myndighetsutövning","fraga":"Vad menas med myndighetsutövning?","svar":"Att med stöd av befogenhet ensidigt bestämma om en enskilds förmån, rättighet, skyldighet eller liknande, t.ex. att bevilja eller neka ett tillstånd eller en förmån. Betygsättning och examination räknas också. Rådgivning och faktisk verksamhet, som sjukvård och undervisning, faller utanför.","lagrum":"Typsvaret anger inget lagrum","tenta":"2025-03-23, fråga 3d"},
+  {"nr":61,"term":"Tillsyn","fraga":"Nämn tre myndigheter som utövar tillsyn och beskriv deras tillsyn. Vad innebär det att en myndighet utövar tillsyn?","svar":"En tillsynsmyndighet granskar andra myndigheter och verksamheter, kontrollerar att regler inom ett område följs och ingriper vid överträdelser. Exempel: JO (myndigheter och domstolar, objektivitet, saklighet och laglighet; även JK), IVO (hälso- och sjukvård, socialtjänst och LSS), Skolinspektionen (skola och utbildning). Fler: länsstyrelserna, IMY och Boverket.","lagrum":"Typsvaret anger inget lagrum","tenta":"2026-01-18, fråga 1a"},
+  {"nr":62,"term":"Rättskällor och rättskälleläran","fraga":"Vilka rättskällor finns det, och vad innebär rättskälleläran?","svar":"Rättskällorna är främst (grund)lag, rättspraxis (framför allt prejudikat), förarbeten (utredningar och propositioner) och doktrin. Rättskälleläran anger vilka rättskällor som får användas för att fastställa gällande rätt och hur de rangordnas – regeln från den rättskälla som har högst rang går före.","lagrum":"Typsvaret anger inget lagrum","tenta":"2026-01-18, fråga 1b"},
+  {"nr":63,"term":"Förvaltningsdomstolarnas instanser","fraga":"Vilka instanser finns bland förvaltningsdomstolarna, i ordning med den lägsta först? Nämn en specialdomstol vid förvaltningsdomstolarna.","svar":"Förvaltningsrätten (lägsta instans), kammarrätten (överinstans) och Högsta förvaltningsdomstolen (högsta instans). Specialdomstol: migrationsdomstolen vid vissa förvaltningsrätter; Migrationsöverdomstolen vid Kammarrätten i Stockholm är högsta instans i migrationsmål.","lagrum":"11 kap. 1 § RF; 1 § lagen (1971:289) om allmänna förvaltningsdomstolar; 16 kap. utlänningslagen","tenta":"2026-01-18, fråga 1c"},
+  {"nr":64,"term":"Centrala lagar och en konvention","fraga":"Nämn två centrala offentligrättsliga lagar och en internationell konvention som Sverige är bunden av. Varför är de viktiga?","svar":"Förvaltningslagen och förvaltningsprocesslagen styr en stor del av hur myndigheter och förvaltningsdomstolar handlägger ärenden och mål. Andra exempel: socialtjänstlagen, kommunallagen, LVU, LVM och LPT. Konvention: Europakonventionen (även barnkonventionen och FN:s flyktingkonvention).","lagrum":"FL, FPL, EKMR","tenta":"2026-01-18, fråga 1d"}
+];
+
+const FILTERS = [
+  { key: 'alla', label: 'Alla', test: c => true },
+  { key: 'A', label: 'Del A (1–20)', test: c => c.nr >= 1 && c.nr <= 20 },
+  { key: 'D', label: 'Del D (54–64)', test: c => c.nr >= 54 && c.nr <= 64 }
+];
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function loadKan() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(n => concepts.some(c => c.nr === n)) : [];
+  } catch (e) { console.warn('[llyu73] kunde inte läsa framsteg', e); return []; }
+}
+function saveKan(arr) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); }
+  catch (e) { console.warn('[llyu73] kunde inte spara framsteg', e); }
+}
+
+function buildDeck(filterKey, onlyUnknown, kan) {
+  const f = FILTERS.find(x => x.key === filterKey);
+  return shuffleArray(concepts.filter(c => f.test(c) && (!onlyUnknown || !kan.includes(c.nr))));
+}
+
+/* ── Flashcards ─────────────────────────────────────────────── */
+function FlashcardView({ kan, setKan }) {
+  const [filterKey, setFilterKey] = useState('alla');
+  const [onlyUnknown, setOnlyUnknown] = useState(true);
+  const [deck, setDeck] = useState(() => buildDeck('alla', true, kan));
+  const [idx, setIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [draft, setDraft] = useState('');
+
+  const newRound = (fk = filterKey, ou = onlyUnknown, k = kan) => {
+    setDeck(buildDeck(fk, ou, k)); setIdx(0); setFlipped(false); setDraft('');
+  };
+
+  const card = deck[idx];
+  const inFilter = concepts.filter(FILTERS.find(x => x.key === filterKey).test);
+  const kanInFilter = inFilter.filter(c => kan.includes(c.nr)).length;
+
+  const again = () => {
+    const rest = deck.filter((_, i) => i !== idx);
+    setDeck([...rest, card]);
+    setFlipped(false); setDraft('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const know = () => {
+    if (!kan.includes(card.nr)) setKan([...kan, card.nr]);
+    setIdx(idx + 1); setFlipped(false); setDraft('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div>
+      <div className="bg-white rounded-2xl p-3 mb-4 shadow-sm border border-teal-100">
+        <div className="flex gap-1 bg-slate-100 rounded-xl p-1" role="group" aria-label="Urval">
+          {FILTERS.map(f => (
+            <button key={f.key} aria-pressed={filterKey === f.key}
+              onClick={() => { setFilterKey(f.key); newRound(f.key, onlyUnknown); }}
+              className={`flex-1 min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${filterKey === f.key ? 'text-white shadow' : 'text-slate-500'}`}
+              style={filterKey === f.key ? { background: P } : {}}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <label className="flex items-center gap-3 mt-3 px-1 min-h-[40px] cursor-pointer select-none">
+          <input type="checkbox" checked={onlyUnknown} className="w-5 h-5 accent-teal-600"
+            onChange={e => { setOnlyUnknown(e.target.checked); newRound(filterKey, e.target.checked); }} />
+          <span className="text-slate-700">Bara kort jag inte kan än</span>
+        </label>
+      </div>
+
+      {!card ? (
+        <div className="bg-white border-2 rounded-3xl p-8 text-center shadow-sm" style={{ borderColor: P }}>
+          <div className="text-5xl mb-3">🎉</div>
+          <p className="text-2xl font-bold mb-2" style={{ color: '#0f766e' }}>Rundan klar</p>
+          <p className="text-slate-600 mb-6">
+            Du kan <span className="font-bold">{kanInFilter} av {inFilter.length}</span> kort
+            {filterKey !== 'alla' ? ' i ' + FILTERS.find(x => x.key === filterKey).label : ''}.
+            {deck.length === 0 && onlyUnknown && kanInFilter === inFilter.length ? ' Alla kort i urvalet är markerade som "Kan".' : ''}
+          </p>
+          <button onClick={() => newRound()} className="w-full min-h-[52px] text-white rounded-2xl font-bold text-lg" style={{ background: P }}>
+            Ny runda
+          </button>
+        </div>
+      ) : (
+        <div>
+          <p className="text-center text-slate-500 text-sm mb-2">Kort {idx + 1} av {deck.length} i rundan</p>
+          <div className="flip-card mb-4" onClick={() => setFlipped(!flipped)} role="button" tabIndex={0}
+               aria-label={flipped ? 'Vänd tillbaka kortet' : 'Vänd kortet'}
+               onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setFlipped(!flipped); } }}>
+            <div className={`flip-card-inner ${flipped ? 'flipped-classes' : ''}`}>
+              <div className="flip-card-front" aria-hidden={flipped}>
+                <span className="text-xs font-bold uppercase tracking-widest opacity-80 mb-3">Nr {card.nr}</span>
+                <h2 className="text-3xl font-bold leading-tight mb-4">{card.term}</h2>
+                <p className="text-lg leading-snug opacity-95">{card.fraga}</p>
+                <p className="absolute bottom-5 left-0 right-0 text-xs opacity-75">Tenta {card.tenta}</p>
+              </div>
+              <div className="flip-card-back" aria-hidden={!flipped}>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: P }}>Nr {card.nr} · {card.term}</p>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-2">Ditt svar</p>
+                <p className={`mb-3 whitespace-pre-wrap ${draft.trim() ? 'text-slate-700' : 'text-slate-400 italic'}`}>
+                  {draft.trim() ? draft : 'Du skrev inget.'}
+                </p>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Typsvar</p>
+                <p className="text-lg leading-relaxed text-slate-800 mb-3">{card.svar}</p>
+                <p className="text-base mt-auto pt-2 border-t border-slate-100"><span className="font-bold" style={{ color: '#0f766e' }}>Lagrum:</span> {card.lagrum}</p>
+              </div>
+            </div>
+          </div>
+
+          {!flipped ? (
+            <div>
+              <label htmlFor="draft" className="block text-sm text-slate-600 mb-1">Skriv din förklaring och lagrummet innan du vänder (valfritt)</label>
+              <textarea id="draft" value={draft} onChange={e => setDraft(e.target.value)} rows={4}
+                className="w-full rounded-2xl border-2 border-slate-200 p-3 text-base bg-white mb-3" />
+              <button onClick={() => setFlipped(true)} className="w-full min-h-[52px] text-white rounded-2xl font-bold text-lg" style={{ background: P }}>
+                Vänd kortet
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-3">
+              <button onClick={again} className="flex-1 min-h-[56px] bg-red-100 text-red-700 border-2 border-red-300 font-bold rounded-2xl text-lg active:scale-95 transition-transform">
+                ↻ Öva igen
+              </button>
+              <button onClick={know} className="flex-1 min-h-[56px] bg-green-100 text-green-700 border-2 border-green-300 font-bold rounded-2xl text-lg active:scale-95 transition-transform">
+                ✓ Kan det
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Lista ──────────────────────────────────────────────────── */
+function ListView({ kan }) {
+  const groups = [
+    { title: 'Del A – Förklara begreppen', items: concepts.filter(c => c.nr <= 20) },
+    { title: 'Del D – Förklara och redogör', items: concepts.filter(c => c.nr >= 54) }
+  ];
+  return (
+    <div>
+      {groups.map(g => (
+        <section key={g.title} className="mb-6">
+          <h2 className="text-lg font-bold mb-3" style={{ color: '#0f766e' }}>{g.title}</h2>
+          <div className="space-y-3">
+            {g.items.map(c => (
+              <article key={c.nr} className="bg-white rounded-2xl p-4 shadow-sm border-l-8 hover:shadow-md transition-shadow" style={{ borderLeftColor: P }}>
+                <div className="flex items-start gap-3 mb-1">
+                  <span className="shrink-0 min-w-[2rem] h-8 px-2 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: '#ccfbf1', color: '#115e59' }}>{c.nr}</span>
+                  <h3 className="font-bold text-lg leading-snug flex-1 pt-0.5">{c.term}</h3>
+                  {kan.includes(c.nr) && <span className="shrink-0 text-xs font-bold bg-green-100 text-green-700 border border-green-300 rounded-full px-2 py-0.5 mt-1">✓ Kan</span>}
+                </div>
+                <p className="text-slate-500 italic mb-2">{c.fraga}</p>
+                <p className="text-slate-700 leading-relaxed mb-2">{c.svar}</p>
+                <p className="text-sm"><span className="font-bold" style={{ color: '#0f766e' }}>Lagrum:</span> {c.lagrum}</p>
+                <p className="text-xs text-slate-400 mt-1">Tenta {c.tenta}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/* ── Sidan ──────────────────────────────────────────────────── */
+function App() {
+  const [view, setView] = useState('Flashcards');
+  const [kan, setKanState] = useState(loadKan);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
+  const setKan = arr => { setKanState(arr); saveKan(arr); };
+  const pct = Math.round(100 * kan.length / concepts.length);
+
+  return (
+    <div className="max-w-xl mx-auto px-4 pb-10" style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}>
+      <header className="text-center mb-4">
+        <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: '#0f766e' }}>LLYU73 · Delkurs 2 · Privat</p>
+        <h1 className="text-2xl font-bold text-slate-900 mt-1">Begrepp – flashcards</h1>
+      </header>
+
+      <div className="bg-white rounded-2xl p-3 mb-4 shadow-sm border border-teal-100">
+        <div className="flex justify-between text-sm mb-1">
+          <span className="font-semibold">{kan.length} av {concepts.length} kan</span>
+          <span className="text-slate-400">{pct} %</span>
+        </div>
+        <div className="h-3 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={concepts.length} aria-valuenow={kan.length} aria-label="Kort jag kan">
+          <div className="h-full rounded-full transition-all" style={{ width: pct + '%', background: P }} />
+        </div>
+      </div>
+
+      <div className="flex bg-white rounded-full p-1 shadow-sm mb-5 border border-teal-100" role="tablist">
+        {['Flashcards', 'Lista'].map(v => (
+          <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
+            className={`flex-1 min-h-[44px] rounded-full font-semibold transition-colors ${view === v ? 'text-white' : 'text-slate-400'}`}
+            style={view === v ? { background: P } : {}}>{v}</button>
+        ))}
+      </div>
+
+      {view === 'Flashcards' ? <FlashcardView key={resetKey} kan={kan} setKan={setKan} /> : <ListView kan={kan} />}
+
+      <div className="mt-10 text-center">
+        {!confirmReset ? (
+          <button onClick={() => setConfirmReset(true)} className="text-sm text-slate-400 underline min-h-[44px] px-4">Nollställ allt</button>
+        ) : (
+          <div className="bg-white border border-red-200 rounded-2xl p-4">
+            <p className="text-sm text-slate-700 mb-3">Ta bort alla "Kan"-markeringar på den här enheten?</p>
+            <div className="flex gap-2">
+              <button onClick={() => setConfirmReset(false)} className="flex-1 min-h-[44px] rounded-xl border-2 border-slate-200 font-semibold">Avbryt</button>
+              <button onClick={() => { setKan([]); setConfirmReset(false); setResetKey(k => k + 1); }} className="flex-1 min-h-[44px] rounded-xl bg-red-600 text-white font-semibold">Nollställ</button>
+            </div>
+          </div>
+        )}
+        <p className="text-xs text-slate-400 italic mt-4">Källa: typsvaren i tentamenskompendiet för delkurs 2, omformulerade</p>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
