@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stabiliseringspolitik – Simulator | Samhällskunskap Sa1a2</title>
+<style>
+  :root {
+    --p: #fb923c; --p-hover: #f97316; --p-light: #ffedd5; --p-line: #fed7aa;
+    --p-dark: #7c2d12; --on-p: #431407;
+    --ink: #1e293b; --ink-2: #475569; --muted: #64748b; --bg: #fff7ed;
+    --good: #15803d; --good-bg: #dcfce7; --warn: #854d0e; --warn-bg: #fef9c3;
+    --bad: #b91c1c; --bad-bg: #fee2e2;
+    --term: #fde68a; --bind: #166534; --bind-bg: #dcfce7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: 'EB Garamond', Georgia, 'Times New Roman', serif; background: var(--bg); color: var(--ink); min-height: 100vh; line-height: 1.5; font-size: 17px; }
+  button { font-family: inherit; font-size: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  a.back-btn { display: inline-block; padding: 8px 14px; color: var(--p-dark); text-decoration: none; font-size: .95rem; position: fixed; top: 12px; left: 12px; z-index: 200; border-radius: 10px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: background .2s; }
+  a.back-btn:hover { background: var(--p-light); }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 72px 16px 40px; }
+  .narrow { max-width: 640px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .badge { display: inline-block; background: var(--p-light); color: var(--p-dark); padding: 4px 14px; border-radius: 20px; font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-size: 2.3rem; font-weight: 700; font-style: italic; line-height: 1.15; color: #0f172a; margin-bottom: 10px; }
+  h2 { font-size: 1.45rem; font-weight: 700; color: #0f172a; margin-bottom: 10px; line-height: 1.25; }
+  h3 { font-size: 1.12rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; line-height: 1.3; }
+  .lead { color: var(--ink-2); font-size: 1.05rem; margin-bottom: 22px; }
+  .center { text-align: center; }
+  .step-lbl { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--p-dark); font-weight: 700; margin-bottom: 6px; }
+  .model-note { font-size: .88rem; color: var(--muted); font-style: italic; text-align: center; margin: 22px auto 0; max-width: 640px; }
+
+  .card { background: #fff; border: 1px solid var(--p-line); border-radius: 18px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .card + .card { margin-top: 14px; }
+
+  /* Valkort (läge, parti, scenario) */
+  .choice-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 620px) { .choice-grid.two { grid-template-columns: 1fr 1fr; } }
+  .choice { display: flex; gap: 14px; align-items: center; text-align: left; width: 100%; background: #fff; border: 2px solid var(--p-line); border-top: 6px solid var(--p); border-radius: 18px; padding: 16px; cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s; }
+  .choice:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(251,146,60,.18); border-color: var(--p); }
+  .choice:disabled { cursor: not-allowed; background: #f1f5f9; border-color: #e2e8f0; border-top-color: #cbd5e1; color: #64748b; }
+  .choice:disabled h3 { color: #64748b; }
+  .choice p { color: var(--ink-2); font-size: .97rem; }
+  .choice:disabled p { color: #64748b; }
+  .choice .ico { font-size: 2rem; flex: none; }
+  .soon { display: inline-block; margin-top: 6px; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: #e2e8f0; color: #334155; border-radius: 999px; padding: 2px 10px; }
+
+  /* Logotyp – plats för img/partier/<kod>.svg, neutral textbricka som reserv */
+  .logo { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--s, 64px); height: var(--s, 64px); }
+  .logo img { width: 100%; height: 100%; object-fit: contain; }
+  .logo-fb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #f1f5f9; border: 2px solid #94a3b8; color: #0f172a; font-weight: 700; font-size: calc(var(--s, 64px) * .36); letter-spacing: .02em; }
+
+  /* Partikort */
+  .party-card { text-align: left; }
+  .party-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .party-head h2 { margin: 0; overflow-wrap: break-word; }
+  .party-head > div { min-width: 0; }
+  @media (max-width: 500px) { .party-head .logo { --s: 64px !important; } .party-head h2 { font-size: 1.25rem; } }
+  .ideology { font-style: italic; color: var(--ink-2); margin-bottom: 12px; }
+  .policy { list-style: none; display: grid; gap: 8px; }
+  .policy li { padding-left: 22px; position: relative; }
+  .policy li::before { content: "•"; position: absolute; left: 6px; color: var(--p-dark); font-weight: 700; }
+  .src-note { font-size: .84rem; color: var(--muted); margin-top: 12px; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 12px; padding: 10px 22px; font-weight: 700; cursor: pointer; border: 2px solid transparent; transition: background .15s, transform .1s; }
+  .btn-primary { background: var(--p); color: var(--on-p); }
+  .btn-primary:hover:not(:disabled) { background: var(--p-hover); }
+  .btn-primary:disabled { background: #e2e8f0; color: #64748b; cursor: not-allowed; }
+  .btn-ghost { background: #fff; border-color: var(--p-line); color: var(--p-dark); }
+  .btn-ghost:hover { border-color: var(--p); background: var(--p-light); }
+  .btn-row .grow { flex: 1 1 200px; }
+
+  /* Spelhuvud */
+  .game-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .game-top .meta { flex: 1; min-width: 0; }
+  .game-top .meta .t { font-weight: 700; font-size: 1.05rem; }
+  .game-top .meta .s { font-size: .9rem; color: var(--muted); }
+  .rounds { display: flex; gap: 4px; margin-top: 6px; }
+  .rounds span { flex: 1; height: 8px; border-radius: 4px; background: var(--p-line); }
+  .rounds span.done { background: var(--p); }
+  .rounds span.now { background: var(--p-dark); }
+
+  .report { border-left: 6px solid var(--p); }
+  .report .kicker { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--p-dark); font-weight: 700; }
+  .report p { font-size: 1.08rem; }
+  .news { margin-top: 10px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 12px; padding: 10px 12px; font-size: .98rem; }
+
+  /* Mätare */
+  .meters { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 14px; }
+  @media (min-width: 760px) { .meters { grid-template-columns: repeat(4, 1fr); } }
+  .meter { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; }
+  .meter .lbl { font-size: .86rem; color: var(--ink-2); font-weight: 700; }
+  .meter .val { font-size: 1.7rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .meter .val small { font-size: .9rem; font-weight: 400; color: var(--muted); }
+  .meter .delta { font-size: .86rem; color: var(--ink-2); min-height: 1.2em; }
+  .meter .goal { font-size: .8rem; color: var(--muted); }
+  .chip { display: inline-flex; gap: 4px; align-items: center; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 1px 9px; margin-top: 4px; }
+  .chip.good { background: var(--good-bg); color: var(--good); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip.bad  { background: var(--bad-bg); color: var(--bad); }
+  .meter.good { border-left: 5px solid var(--good); }
+  .meter.warn { border-left: 5px solid #ca8a04; }
+  .meter.bad  { border-left: 5px solid var(--bad); }
+  .minor-row { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: .95rem; color: var(--ink-2); }
+  .minor-row b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .alert { margin-top: 12px; border-radius: 14px; padding: 12px 14px; font-size: .98rem; }
+  .alert.bad { background: var(--bad-bg); border: 2px solid var(--bad); color: #7f1d1d; }
+  .alert.warn { background: var(--warn-bg); border: 2px solid #ca8a04; color: #713f12; }
+  .alert strong { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+
+  /* Diagram – små multiplar, en axel per mätare */
+  .charts { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 8px; }
+  @media (min-width: 760px) { .charts { grid-template-columns: repeat(4, 1fr); } }
+  .chart { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 8px 4px; }
+  .chart .ct { font-size: .85rem; font-weight: 700; color: var(--ink-2); }
+  .chart svg { display: block; width: 100%; height: auto; }
+  details.tbl { margin-top: 8px; font-size: .92rem; }
+  details.tbl summary { cursor: pointer; color: var(--p-dark); font-weight: 700; padding: 4px 0; }
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .92rem; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child, th.l, td.l { text-align: left; }
+  td.l { white-space: normal; min-width: 150px; }
+  thead th { color: var(--ink-2); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+
+  /* Åtgärdskort */
+  .actions { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .actions { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 980px) { .actions { grid-template-columns: 1fr 1fr 1fr; } }
+  .act { position: relative; text-align: left; background: #fff; border: 2px solid #e2e8f0; border-radius: 16px; padding: 14px 14px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, box-shadow .15s; }
+  .act:hover { border-color: var(--p); }
+  .act[aria-pressed="true"] { border-color: var(--p-dark); background: var(--p-light); box-shadow: 0 0 0 3px var(--p); }
+  .act .name { font-weight: 700; font-size: 1.05rem; line-height: 1.3; padding-right: 26px; }
+  .act .desc { font-size: .95rem; color: var(--ink-2); }
+  .act .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+  .act .check { position: absolute; top: 10px; right: 12px; font-size: 1.1rem; color: var(--p-dark); font-weight: 700; }
+  .tag { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; }
+  .tag.hist { background: #e0e7ff; border-color: #a5b4fc; color: #312e81; }
+  .tag.prop { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+  .cost { display: flex; align-items: center; gap: 6px; font-size: .86rem; color: var(--ink-2); }
+  .dots { display: inline-flex; gap: 3px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #64748b; display: inline-block; }
+  .dots i.on { background: #334155; border-color: #334155; }
+
+  .predict { margin-top: 14px; }
+  .pred-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .pred-btns button { flex: 1 1 100px; min-height: 46px; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 700; }
+  .pred-btns button[aria-pressed="true"] { border-color: var(--p-dark); background: var(--p-light); box-shadow: 0 0 0 3px var(--p); }
+  .hint { font-size: .9rem; color: var(--muted); }
+
+  .sticky-go { position: sticky; bottom: 0; background: linear-gradient(to top, var(--bg) 70%, rgba(255,247,237,0)); padding: 14px 0 calc(12px + env(safe-area-inset-bottom)); margin-top: 6px; z-index: 10; }
+  .sticky-go .btn { width: 100%; }
+
+  /* Utfall */
+  /* Mobil: ett steg per rad med ↓. Bredare skärm: på rad med →. */
+  .chain { list-style: none; display: grid; gap: 4px; font-size: 1.02rem; }
+  .chain li { display: block; min-width: 0; overflow-wrap: break-word; }
+  .chain li + li::before { content: "↓"; display: block; color: var(--p-dark); font-weight: 700; line-height: 1.2; }
+  @media (min-width: 700px) {
+    .chain { display: block; line-height: 1.9; }
+    .chain li { display: inline; }
+    .chain li + li::before { content: "→"; display: inline; margin: 0 8px; }
+  }
+  mark { background: var(--term); color: #0f172a; padding: 0 3px; border-radius: 4px; }
+  .bind { background: var(--bind-bg); color: var(--bind); font-weight: 700; padding: 0 3px; border-radius: 4px; }
+  .legend-note { font-size: .84rem; color: var(--muted); margin-top: 8px; }
+  .who { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 620px) { .who { grid-template-columns: 1fr 1fr; } }
+  .who > div { border-radius: 14px; padding: 12px 14px; }
+  .who .win { background: #f0fdf4; border: 1px solid #86efac; }
+  .who .lose { background: #fef2f2; border: 1px solid #fca5a5; }
+  .who h4 { font-size: 1rem; margin-bottom: 6px; }
+  .who ul { list-style: none; display: grid; gap: 6px; }
+  .who li b { display: block; }
+  .who li span { color: var(--ink-2); font-size: .95rem; }
+  .delay { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-size: .97rem; color: #1e3a8a; }
+  .pred-res { margin-top: 10px; font-size: 1rem; }
+  .reflect { border-left: 6px solid #6366f1; }
+  .reflect p { font-size: 1.08rem; font-style: italic; }
+
+  /* Slutskärm */
+  .summary-list { list-style: none; display: grid; gap: 6px; }
+  .summary-list li { padding-left: 22px; position: relative; }
+  .summary-list li::before { content: "•"; position: absolute; left: 6px; color: var(--p-dark); font-weight: 700; }
+  .bank { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .bank button { border-radius: 999px; padding: 6px 12px; border: 1px solid #cbd5e1; cursor: pointer; font-size: .95rem; min-height: 38px; }
+  .bank .w-term { background: var(--term); border-color: #f59e0b; color: #0f172a; }
+  .bank .w-bind { background: var(--bind-bg); border-color: #22c55e; color: var(--bind); font-weight: 700; }
+  textarea { width: 100%; min-height: 190px; border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px; font-family: inherit; font-size: 1.02rem; line-height: 1.55; resize: vertical; margin-top: 10px; background: #fff; color: var(--ink); }
+  textarea:focus { border-color: var(--p-dark); outline: none; box-shadow: 0 0 0 3px var(--p); }
+  .copy-msg { font-size: .92rem; color: var(--good); font-weight: 700; min-height: 1.3em; margin-top: 6px; }
+
+  @media (max-width: 500px) {
+    body { font-size: 16px; }
+    h1 { font-size: 1.85rem; }
+    .wrap { padding-top: 64px; }
+    .meter .val { font-size: 1.45rem; }
+    a.back-btn { font-size: .85rem; padding: 7px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .choice:hover:not(:disabled) { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<a href="sh1a2_samhallsekonomi.html" class="back-btn" id="back-link">← Tillbaka till startsidan</a>
+
+<main>
+  <!-- 1. LÄGE -->
+  <section id="screen-mode" class="screen active" aria-labelledby="h-mode">
+    <div class="wrap narrow center">
+      <div class="badge">Samhällskunskap Sa1a2 · Ekonomisk politik</div>
+      <h1 id="h-mode">Stabiliseringspolitik – simulator</h1>
+      <p class="lead">Styr Sveriges ekonomi i sex halvår. Välj åtgärder, se vad som händer med jobben, priserna och statens budget, och fundera på vem som vinner och vem som förlorar.</p>
+      <p class="step-lbl">Steg 1 av 3 · Välj läge</p>
+      <div class="choice-grid" id="mode-list"></div>
+      <p class="model-note">Förenklad modell för undervisning. Verkligheten är mer komplicerad.</p>
+    </div>
+  </section>
+
+  <!-- 2. PARTI -->
+  <section id="screen-party" class="screen" aria-labelledby="h-party">
+    <div class="wrap narrow">
+      <p class="step-lbl center">Steg 2 av 3 · Välj parti</p>
+      <h2 id="h-party" class="center">Vilket parti leder regeringen?</h2>
+      <p class="lead center">Du får partiets egna förslag och sådant partiet har gjort när det styrt.</p>
+      <div class="choice-grid two" id="party-list"></div>
+      <div class="btn-row"><button class="btn btn-ghost" data-go="screen-mode">← Byt läge</button></div>
+    </div>
+  </section>
+
+  <!-- 2b. PARTIKORT -->
+  <section id="screen-partycard" class="screen" aria-labelledby="h-partycard">
+    <div class="wrap narrow">
+      <p class="step-lbl center">Steg 2 av 3 · Partikort</p>
+      <div class="card party-card" id="party-card"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" data-go="screen-party">← Byt parti</button>
+        <button class="btn btn-primary grow" data-go="screen-scenario">Välj scenario →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SCENARIO -->
+  <section id="screen-scenario" class="screen" aria-labelledby="h-scen">
+    <div class="wrap narrow">
+      <p class="step-lbl center">Steg 3 av 3 · Välj scenario</p>
+      <h2 id="h-scen" class="center">Hur ser ekonomin ut när du tar över?</h2>
+      <p class="lead center">Varje scenario har egna startvärden och egna nyheter under spelets gång.</p>
+      <div class="choice-grid" id="scen-list"></div>
+      <div class="btn-row"><button class="btn btn-ghost" data-go="screen-partycard">← Tillbaka till partikortet</button></div>
+    </div>
+  </section>
+
+  <!-- 4. SPELET -->
+  <section id="screen-game" class="screen" aria-labelledby="h-round">
+    <div class="wrap">
+      <div class="game-top" id="game-top"></div>
+
+      <div class="card report" id="report"></div>
+
+      <div class="card">
+        <h3 id="h-meters">Läget i ekonomin</h3>
+        <div id="meters"></div>
+      </div>
+
+      <div class="card">
+        <h3>Så har mätarna utvecklats</h3>
+        <div id="charts"></div>
+      </div>
+
+      <!-- Välj -->
+      <div id="phase-choose">
+        <div class="card">
+          <h3 id="h-round">Välj åtgärd</h3>
+          <p class="hint" style="margin-bottom:10px">Ett beslut gäller tills vidare: kostnaden finns kvar varje halvår, men efterfrågan får bara en extra knuff halvåret efter att beslutet tas.</p>
+          <div class="actions" id="actions" role="group" aria-labelledby="h-round"></div>
+        </div>
+        <div class="card predict">
+          <h3 id="h-pred">Din förutsägelse (frivillig)</h3>
+          <p class="hint">Vad tror du händer med arbetslösheten det här halvåret?</p>
+          <div class="pred-btns" id="pred-btns" role="group" aria-labelledby="h-pred"></div>
+        </div>
+        <div class="sticky-go"><button class="btn btn-primary" id="btn-commit" disabled>Välj en åtgärd först</button></div>
+      </div>
+
+      <!-- Utfall -->
+      <div id="phase-outcome" hidden>
+        <div class="card" aria-live="polite">
+          <h3 id="h-outcome" tabindex="-1">Utfall</h3>
+          <div id="outcome-head"></div>
+        </div>
+        <div class="card">
+          <h3>Kedjan: så verkar beslutet</h3>
+          <ol class="chain" id="chain"></ol>
+          <p class="legend-note"><mark>Gult</mark> = ämnesord · <span class="bind">grönt</span> = bindeord</p>
+        </div>
+        <div class="card">
+          <h3>Vem påverkas?</h3>
+          <div class="who" id="who"></div>
+        </div>
+        <div class="card reflect">
+          <h3>Reflektera</h3>
+          <p id="reflect"></p>
+        </div>
+        <div class="sticky-go"><button class="btn btn-primary" id="btn-next">Nästa halvår →</button></div>
+      </div>
+
+      <p class="model-note">Förenklad modell för undervisning. Verkligheten är mer komplicerad.</p>
+    </div>
+  </section>
+
+  <!-- 5. SLUT -->
+  <section id="screen-end" class="screen" aria-labelledby="h-end">
+    <div class="wrap">
+      <div class="center">
+        <div class="badge">Sammanfattning</div>
+        <h1 id="h-end" tabindex="-1">Sex halvår har gått</h1>
+        <p class="lead" id="end-sub"></p>
+      </div>
+      <div class="card">
+        <h3>Så gick det</h3>
+        <ul class="summary-list" id="end-assess"></ul>
+      </div>
+      <div class="card">
+        <h3>Mätarnas utveckling</h3>
+        <div id="end-charts"></div>
+      </div>
+      <div class="card">
+        <h3>Dina val halvår för halvår</h3>
+        <div class="tbl-wrap" id="end-table"></div>
+      </div>
+      <div class="card">
+        <h3 id="h-write">Skrivuppgift</h3>
+        <p>Förklara vad som hände med <b>arbetslösheten</b>, <b>konsumtionen</b> och <b>efterfrågan</b> under dina sex halvår. Använd minst tre ämnesord och två bindeord. Tryck på ett ord för att lägga in det i texten.</p>
+        <p class="hint" style="margin-top:8px">Ämnesord</p>
+        <div class="bank" id="bank-terms"></div>
+        <p class="hint" style="margin-top:8px">Bindeord</p>
+        <div class="bank" id="bank-binds"></div>
+        <label for="answer" class="sr-only">Ditt svar</label>
+        <textarea id="answer" placeholder="Under första halvåret var arbetslösheten hög eftersom …"></textarea>
+        <p class="hint">Ditt svar sparas inte någonstans. Kopiera det och lämna in det på det sätt din lärare säger.</p>
+        <div class="btn-row"><button class="btn btn-ghost" id="btn-copy">📋 Kopiera svar</button></div>
+        <p class="copy-msg" id="copy-msg" role="status"></p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary grow" id="btn-again">↺ Spela igen</button>
+        <button class="btn btn-ghost grow" id="btn-party">Byt parti</button>
+      </div>
+      <p class="model-note">Förenklad modell för undervisning. Verkligheten är mer komplicerad.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   DATA – allt innehåll ligger här. Lägg till partier, åtgärder och
+   scenarier genom att fylla på objekten nedan. Logiken längre ner
+   behöver inte röras.
+
+   Källor: partier_ekonomisk_politik.md och finanspolitik_historik.md.
+   label: { type:'gjorde', years:'…' } = "Gjorde när de styrde (år)"
+          { type:'foreslar' }          = "Föreslår nu"
+   e = efterfrågeimpuls (verkar HALVÅRET EFTER beslutet)
+   c = kostnad i % av BNP per halvår (negativt = besparing). Ett beslut
+       ligger kvar, så kostnaden räknas varje halvår resten av spelet.
+   onlyIn = åtgärden visas bara i de scenarier som listas (utelämna = alla).
+   Kedja: [[ämnesord]] blir gult, {{bindeord}} blir grönt.
+   ════════════════════════════════════════════════════════════════════ */
+const DATA = {
+  modes: [
+    { id: 'finans', icon: '🏛️', title: 'Läge 1: Finanspolitik', role: 'Du är regeringen',
+      text: 'Du bestämmer över statens budget: skatter, bidrag och offentliga utgifter.', ready: true },
+    { id: 'penning', icon: '🏦', title: 'Läge 2: Penningpolitik', role: 'Du är Riksbanken',
+      text: 'Du bestämmer styrräntan för att hålla inflationen nära målet.', ready: false }
+  ],
+
+  /* Modellens konstanter (se modellbeskrivningen längre ner) */
+  model: {
+    rounds: 6, persist: 0.6, growthPerD: 0.8, okun: 0.7, inflPerD: 0.5, stabilizer: 0.15,
+    uMin: 3, uMax: 14, piMin: -1, piMax: 8, overheatD: 2, riskD: 1.5, flatU: 0.1
+  },
+
+  /* Mätare: mål och gränser för färgindikatorn */
+  meters: [
+    { key: 'g',     label: 'BNP-tillväxt',  unit: '%',          target: 2,  goal: 'Mål: ca 2 %',
+      status: v => Math.abs(v - 2) <= 1 ? 'good' : Math.abs(v - 2) <= 2 ? 'warn' : 'bad' },
+    { key: 'u',     label: 'Arbetslöshet',  unit: '%',          target: 7,  goal: 'Mål: under 7 %',
+      status: v => v < 7 ? 'good' : v <= 8.5 ? 'warn' : 'bad' },
+    { key: 'pi',    label: 'Inflation',     unit: '%',          target: 2,  goal: 'Mål: ca 2 %',
+      status: v => Math.abs(v - 2) <= 0.7 ? 'good' : Math.abs(v - 2) <= 1.5 ? 'warn' : 'bad' },
+    { key: 'saldo', label: 'Statens saldo', unit: '% av BNP',   target: -1, goal: 'Mål: över −1 %',
+      status: v => v >= -1 ? 'good' : v >= -2 ? 'warn' : 'bad' }
+  ],
+
+  /* Lägesrapportens andra mening väljs efter efterfrågeläget D */
+  reportByDemand: [
+    { maxD: -1,       text: 'Hushållen sparar och företagen drar ner.' },
+    { maxD: 0.3,      text: 'Efterfrågan är fortfarande svag, men nedgången har bromsat in.' },
+    { maxD: 1.5,      text: 'Hushållen handlar mer och fler företag börjar anställa.' },
+    { maxD: 2,        text: 'Efterfrågan är stark och en del företag har svårt att hitta personal.' },
+    { maxD: Infinity, text: 'Företagen hinner inte med alla beställningar och priserna stiger snabbt.' }
+  ],
+
+  scenarios: [
+    { id: 'lagkonjunktur', icon: '📉', title: 'Lågkonjunktur', ready: true,
+      teaser: 'Arbetslösheten är hög och hushållen håller hårt i pengarna.',
+      intro: 'Sverige är i en lågkonjunktur. Arbetslösheten är 9 %, hushållen sparar och företagen drar ner. Regeringen ska nu lägga sin budget.',
+      start: { D: -2, g: 0.3, u: 9.0, pi: 0.8, saldo: -0.5, debt: 35 },
+      /* Chocker: deterministiska nyheter. Visas i rundans lägesrapport och påverkar samma rundas utfall. */
+      shocks: {
+        2: { dD: -0.3, news: 'Flera industriföretag varslar personal. Det väntas minska efterfrågan det här halvåret.' },
+        3: { dPi: 0.4, news: 'Energipriserna stiger i hela Europa. Det väntas höja inflationen det här halvåret.' },
+        4: { dD: 0.4,  news: 'Omvärlden börjar återhämta sig och exporten ökar. Det väntas öka efterfrågan det här halvåret.' }
+      } },
+    { id: 'kris1994', icon: '📜', title: '1994: Budgetkrisen', ready: false,
+      teaser: 'Underskottet är 10 % av BNP, det största i OECD.' },
+    { id: 'corona', icon: '🦠', title: 'Corona 2020', ready: false,
+      teaser: 'Efterfrågan faller över en natt när samhället stänger.' },
+    { id: 'overhettning', icon: '🔥', title: 'Överhettning', ready: false,
+      teaser: 'Ekonomin går för fort och priserna stiger.' }
+  ],
+
+  /* Gemensam för alla partier */
+  doNothing: {
+    id: 'none', name: 'Gör inget nytt', e: 0, c: 0, label: null,
+    desc: 'Regeringen fattar inga nya beslut det här halvåret. Tidigare beslut gäller fortfarande.',
+    chain: ['Inga nya beslut', 'när färre jobbar betalas mer a-kassa ut {{och}} skatteintäkterna minskar',
+            'statens [[saldo]] försämras av sig självt', '[[efterfrågan]] återhämtar sig långsamt',
+            '[[arbetslösheten]] förändras bara lite'],
+    winners: [{ who: 'Skattebetalare i framtiden', why: 'inga nya beslut läggs till statsskulden' },
+              { who: 'Den som vill ha lugn i budgeten', why: 'reglerna för skatter och bidrag ändras inte' }],
+    losers:  [{ who: 'Ung arbetslös', why: 'kan få vänta längre på ett jobb' },
+              { who: 'Den som har blivit varslad', why: 'risken att bli arbetslös finns kvar' }]
+  },
+
+  parties: [
+    { code: 's', abbr: 'S', name: 'Socialdemokraterna',
+      ideology: 'Socialdemokrati. Vill ha en stark gemensam välfärd och att staten tar ansvar för jobb och trygghet.',
+      policy: ['Prioriterar fler jobb, högre reallöner och tillväxt. Full sysselsättning är målet på lång sikt.',
+               'Vill inte sänka skatten för dem som tjänar mest.',
+               'Vill anställa fler i vård och skola och ge unga arbetslösa ett jobbkontrakt.'],
+      actions: [
+        { id: 's_vard', name: 'Anställ fler i vård och skola', e: 1.5, c: 0.6, label: { type: 'foreslar' },
+          desc: 'Staten ger kommuner och regioner pengar så att de kan anställa fler lärare, sjuksköterskor och undersköterskor.',
+          chain: ['Staten ger mer pengar till vård och skola', 'kommuner och regioner anställer fler',
+                  'fler får lön {{och därför}} ökar [[konsumtionen]]', '[[efterfrågan]] stiger',
+                  '[[arbetslösheten]] sjunker {{men}} statens [[saldo]] försämras'],
+          winners: [{ who: 'Kommunanställd i vård och skola', why: 'får fler kollegor på jobbet' },
+                    { who: 'Ung arbetslös', why: 'fler lediga jobb i vård och skola att söka' }],
+          losers:  [{ who: 'Skattebetalare i framtiden', why: 'satsningen betalas med lån som ska betalas tillbaka' },
+                    { who: 'Privat arbetsgivare i vård och omsorg', why: 'får svårare att hitta personal' }] },
+        { id: 's_bidrag', name: 'Extra barn- och studiebidrag', e: 1.0, c: 0.4, label: { type: 'foreslar' },
+          desc: 'Barnfamiljer och studenter får högre bidrag varje månad, så att de får mer pengar att leva på.',
+          chain: ['Staten höjer barn- och studiebidraget', 'barnfamiljer och studenter får mer pengar',
+                  'de handlar mer {{eftersom}} de har små marginaler', '[[konsumtionen]] och [[efterfrågan]] ökar',
+                  '[[arbetslösheten]] sjunker {{men}} statens [[saldo]] försämras'],
+          winners: [{ who: 'Ensamstående förälder', why: 'får mer pengar varje månad' },
+                    { who: 'Student', why: 'får högre studiebidrag' }],
+          losers:  [{ who: 'Skattebetalare i framtiden', why: 'bidragen betalas med lån som ska betalas tillbaka' },
+                    { who: 'Hushåll utan barn som inte studerar', why: 'är med och betalar men får inget extra' }] },
+        { id: 's_jobb', name: 'Jobbkontrakt för unga', e: 0.8, c: 0.3, label: { type: 'foreslar' },
+          desc: 'Unga arbetslösa ska få ett jobb, en utbildning eller en praktikplats inom 90 dagar.',
+          chain: ['Staten betalar för jobb, utbildning och praktik för unga', 'fler unga får en inkomst',
+                  'de kan handla mer {{så}} [[konsumtionen]] ökar', '[[efterfrågan]] stiger något',
+                  '[[arbetslösheten]] sjunker, mest bland unga {{men}} statens [[saldo]] försämras'],
+          winners: [{ who: 'Ung arbetslös', why: 'får jobb, utbildning eller praktik inom 90 dagar' },
+                    { who: 'Arbetsgivare som söker personal', why: 'fler unga får erfarenhet och utbildning' }],
+          losers:  [{ who: 'Skattebetalare i framtiden', why: 'satsningen betalas med lån som ska betalas tillbaka' },
+                    { who: 'Äldre långtidsarbetslös', why: 'omfattas inte av satsningen' }] },
+        { id: 's_sloseri', name: 'Minska slöseriet i staten', e: -0.6, c: -0.3, label: { type: 'foreslar' },
+          desc: 'Staten drar ner på utgifter som partiet anser är onödiga. Partiet har inte sagt hur mycket.',
+          chain: ['Staten drar ner på sina utgifter', 'staten köper mindre och anställer färre',
+                  'mindre pengar går ut i ekonomin {{så}} [[efterfrågan]] minskar',
+                  '[[arbetslösheten]] stiger något {{men}} statens [[saldo]] förbättras'],
+          winners: [{ who: 'Skattebetalare i framtiden', why: 'statsskulden växer långsammare' },
+                    { who: 'Den som behöver hjälp i nästa kris', why: 'staten har mer pengar att ta till då' }],
+          losers:  [{ who: 'Statligt anställd', why: 'kan förlora jobbet när staten drar ner' },
+                    { who: 'Företag som säljer till staten', why: 'får färre beställningar' }] },
+        { id: 's_sanering', name: 'Kraftig budgetsanering (som 1995–98)', e: -1.5, c: -0.8, label: { type: 'gjorde', years: '1995–98' },
+          desc: 'Stora nedskärningar i bidrag och statens utgifter, och vissa skatter höjs. Så gjorde S-regeringen 1995–98.',
+          chain: ['Staten skär ner på bidrag och höjer skatter', 'hushållen får mindre pengar kvar',
+                  '[[konsumtionen]] minskar {{och därför}} minskar [[efterfrågan]]',
+                  'företagen säljer mindre och anställer färre',
+                  '[[arbetslösheten]] stiger {{men}} statens [[saldo]] förbättras mycket'],
+          winners: [{ who: 'Skattebetalare i framtiden', why: 'statsskulden kan börja minska' },
+                    { who: 'Den som behöver hjälp i nästa kris', why: 'staten har mer pengar att ta till då' }],
+          losers:  [{ who: 'Den som lever på bidrag', why: 'får mindre pengar varje månad' },
+                    { who: 'Offentligt anställd', why: 'kan förlora jobbet när staten skär ner' }] },
+        /* Används först i Corona-scenariot */
+        { id: 's_krisstod', name: 'Tillfälligt krisstöd till företag och a-kassa', e: 1.5, c: 0.9,
+          label: { type: 'gjorde', years: '2020–21' }, onlyIn: ['corona'],
+          desc: 'Staten betalar korttidspermittering, sänker arbetsgivaravgifter och förstärker a-kassan. Så gjorde S-regeringen 2020–21.',
+          chain: ['Staten betalar stöd till företag och arbetslösa', 'färre företag går i konkurs och färre sägs upp',
+                  'hushållen har kvar sina inkomster {{så}} [[konsumtionen]] faller mindre',
+                  '[[efterfrågan]] hålls uppe', '[[arbetslösheten]] stiger mindre {{men}} statens [[saldo]] försämras mycket'],
+          winners: [{ who: 'Anställd i ett krisdrabbat företag', why: 'får behålla jobbet genom korttidspermittering' },
+                    { who: 'Småföretagare', why: 'får stöd och lägre arbetsgivaravgifter' }],
+          losers:  [{ who: 'Skattebetalare i framtiden', why: 'stödet betalas med lån som ska betalas tillbaka' },
+                    { who: 'Företag som klarar sig utan stöd', why: 'är med och betalar via skatten' }] }
+      ] },
+
+    { code: 'm', abbr: 'M', name: 'Moderaterna',
+      ideology: 'Liberalkonservativ. Vill att det ska löna sig att arbeta och att staten är effektiv.',
+      policy: ['Prioriterar mer pengar kvar i hushållen och "arbetslinjen", att fler ska försörja sig på jobb.',
+               'Vill sänka inkomstskatten och vill inte höja några skatter.',
+               'Vill ha avgiftsfri förskola och ett generellt besparingskrav på myndigheterna.'],
+      actions: [
+        { id: 'm_skatt', name: 'Sänkt inkomstskatt', e: 1.2, c: 0.7, label: { type: 'foreslar' },
+          desc: 'Skatten på inkomster sänks, så att den som har en inkomst får mer pengar kvar varje månad.',
+          chain: ['Staten sänker skatten på inkomster', 'de som har en inkomst får mer kvar varje månad',
+                  'de handlar mer {{så}} [[konsumtionen]] ökar', '[[efterfrågan]] stiger',
+                  '[[arbetslösheten]] sjunker {{men}} staten får in mindre skatt {{och därför}} försämras [[saldot]]'],
+          winners: [{ who: 'Förvärvsarbetande', why: 'får mer kvar av lönen varje månad' },
+                    { who: 'Barnfamilj med två inkomster', why: 'får mer pengar kvar i hushållet' }],
+          losers:  [{ who: 'Skattebetalare i framtiden', why: 'sänkningen betalas med lån som ska betalas tillbaka' },
+                    { who: 'Person med försörjningsstöd', why: 'betalar ingen inkomstskatt och får inget av sänkningen' }] },
+        { id: 'm_jsa', name: 'Extra jobbskatteavdrag', e: 0.9, c: 0.5, label: { type: 'gjorde', years: '2007–14' },
+          desc: 'Den som arbetar betalar mindre skatt på lönen. Alliansen införde avdraget 2007 och förstärkte det fyra gånger.',
+          chain: ['Lägre skatt på lön', 'de som arbetar får mer kvar',
+                  '[[konsumtionen]] ökar {{och därför}} ökar [[efterfrågan]]',
+                  'företagen behöver anställa', '[[arbetslösheten]] sjunker {{men}} statens [[saldo]] försämras'],
+          winners: [{ who: 'Förvärvsarbetande', why: 'betalar mindre skatt på lönen' },
+                    { who: 'Arbetande förälder', why: 'får mer pengar kvar varje månad' }],
+          losers:  [{ who: 'Arbetslös eller långtidssjuk', why: 'avdraget gäller bara lön från arbete' },
+                    { who: 'Skattebetalare i framtiden', why: 'avdraget betalas med lån som ska betalas tillbaka' }] },
+        { id: 'm_forskola', name: 'Avgiftsfri förskola', e: 0.6, c: 0.3, label: { type: 'foreslar' },
+          desc: 'Föräldrar slipper betala avgift för förskola och fritids. Partiet räknar med ca 10 miljarder kr per år.',
+          chain: ['Förskola och fritids blir gratis', 'barnfamiljer får mer pengar över',
+                  'de handlar mer {{så}} [[konsumtionen]] ökar', '[[efterfrågan]] stiger något',
+                  '[[arbetslösheten]] sjunker lite {{men}} statens [[saldo]] försämras'],
+          winners: [{ who: 'Barnfamilj med barn i förskolan', why: 'slipper en avgift varje månad' },
+                    { who: 'Ensamstående förälder', why: 'en stor fast kostnad försvinner' }],
+          losers:  [{ who: 'Hushåll utan små barn', why: 'är med och betalar men får inget extra' },
+                    { who: 'Skattebetalare i framtiden', why: 'reformen betalas med lån som ska betalas tillbaka' }] },
+        { id: 'm_besparing', name: 'Besparingskrav på myndigheter', e: -0.7, c: -0.3, label: { type: 'foreslar' },
+          desc: 'Statens myndigheter måste spara en del av sina pengar. Försvaret och rättsväsendet undantas.',
+          chain: ['Myndigheterna får mindre pengar', 'de anställer färre och köper mindre',
+                  'mindre pengar går ut i ekonomin {{så}} [[efterfrågan]] minskar',
+                  '[[arbetslösheten]] stiger något {{men}} statens [[saldo]] förbättras'],
+          winners: [{ who: 'Skattebetalare i framtiden', why: 'statsskulden växer långsammare' },
+                    { who: 'Den som behöver hjälp i nästa kris', why: 'staten har mer pengar att ta till då' }],
+          losers:  [{ who: 'Anställd på en myndighet', why: 'kan förlora jobbet när myndigheten sparar' },
+                    { who: 'Den som behöver myndighetens hjälp', why: 'kan få vänta längre på besked' }] },
+        { id: 'm_akassa', name: 'Snabbare nedtrappning av a-kassan', e: -0.8, c: -0.3, label: { type: 'gjorde', years: '2007 och framåt' },
+          desc: 'Ersättningen från a-kassan sjunker snabbare ju längre man är arbetslös. Alliansen skärpte a-kassan från 2007.',
+          chain: ['Lägre ersättning till arbetslösa', 'arbetslösa får mindre pengar att handla för',
+                  '[[konsumtionen]] minskar {{och därför}} minskar [[efterfrågan]]',
+                  '[[arbetslösheten]] stiger på kort sikt {{men}} statens [[saldo]] förbättras'],
+          winners: [{ who: 'Skattebetalare i framtiden', why: 'statsskulden växer långsammare' },
+                    { who: 'Den som behöver hjälp i nästa kris', why: 'staten har mer pengar att ta till då' }],
+          losers:  [{ who: 'Långtidsarbetslös', why: 'får mindre pengar ju längre arbetslösheten varar' },
+                    { who: 'Butik på en ort med hög arbetslöshet', why: 'kunderna har mindre pengar att handla för' }] }
+      ] }
+  ],
+
+  /* En fråga per runda, roterar */
+  reflections: [
+    'Vem fick mindre när du valde det här, och tycker du att det var rimligt?',
+    'Varför syns inte effekten av ditt beslut direkt i arbetslösheten?',
+    'Vem betalar för ditt beslut: människor i dag eller skattebetalare i framtiden?',
+    'Hur påverkade ditt beslut efterfrågan, och varför?',
+    'Hade du valt samma sak om inflationen var hög? Varför eller varför inte?',
+    'Vilken grupp har vunnit mest på dina beslut hittills, och vilken har förlorat mest?'
+  ],
+
+  wordBank: {
+    terms: ['arbetslöshet', 'efterfrågan', 'konsumtion', 'expansiv finanspolitik', 'åtstramande finanspolitik', 'överhettning', 'saldo'],
+    binders: ['eftersom', 'därför', 'men', 'så']
+  },
+
+  texts: {
+    overheat: 'Efterfrågan är större än vad ekonomin hinner producera. Företagen har svårt att hitta personal, löner och priser stiger och inflationen drar iväg. För att bromsa kan staten strama åt, alltså dra ner på utgifter eller höja skatter.',
+    risk: 'Efterfrågan växer snabbt. Fortsätter den att öka kan ekonomin bli överhettad och inflationen dra iväg.'
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   MODELL – enkel, förutsägbar och utan slump. Samma val ger alltid
+   samma utfall. Varje runda t:
+     D(t)     = 0,6·D(t−1) + e(t−1) + chock(t)     (e från förra rundans beslut)
+     tillväxt = 2 + 0,8·D
+     arbetsl. = arbetsl.(t−1) − 0,7·(tillväxt − 2), 3–14
+     inflation= 2 + 0,5·D (+ chock), −1–8
+     saldo    = bas − (summan av kostnaderna för beslut i kraft) − 0,15·(arbetsl. − 7)
+     skuld    = skuld(t−1) − saldo
+   bas väljs så att startsaldot stämmer.
+   ════════════════════════════════════════════════════════════════════ */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+function stepModel(prev, prevE, costInForce, shock, sc) {
+  const M = DATA.model;
+  const base = sc.start.saldo + M.stabilizer * (sc.start.u - 7);
+  const sh = shock || {};
+  const D = M.persist * prev.D + prevE + (sh.dD || 0);
+  const g = 2 + M.growthPerD * D;
+  const u = clamp(prev.u - M.okun * (g - 2), M.uMin, M.uMax);
+  const pi = clamp(2 + M.inflPerD * D + (sh.dPi || 0), M.piMin, M.piMax);
+  const saldo = base - costInForce - M.stabilizer * (u - 7);
+  const debt = prev.debt - saldo;
+  return { D, g, u, pi, saldo, debt };
+}
+
+/* Kör en hel serie beslut (array av åtgärds-id) – används av spelet och för kalibrering */
+function simulate(partyCode, scenarioId, choiceIds) {
+  const sc = DATA.scenarios.find(s => s.id === scenarioId);
+  const party = DATA.parties.find(p => p.code === partyCode);
+  const hist = [Object.assign({}, sc.start)];
+  let prevE = 0, cost = 0;
+  choiceIds.forEach((id, i) => {
+    const a = findAction(party, id);
+    cost += a.c;
+    hist.push(stepModel(hist[i], prevE, cost, sc.shocks && sc.shocks[i + 1], sc));
+    prevE = a.e;
+  });
+  return hist;
+}
+
+function findAction(party, id) {
+  return id === 'none' ? DATA.doNothing : party.actions.find(a => a.id === id);
+}
+function actionsFor(party, sc) {
+  return party.actions.filter(a => !a.onlyIn || a.onlyIn.includes(sc.id));
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   HJÄLPFUNKTIONER
+   ════════════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function fmt(x, d = 1) {
+  const r = Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
+  return (Object.is(r, -0) || Math.abs(r) < 1e-9 ? 0 : r).toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function fmtSigned(x) { const r = Math.round(x * 10) / 10; return (r > 0 ? '+' : '') + fmt(r); }
+function richText(s) {
+  return esc(s).replace(/\[\[(.+?)\]\]/g, '<mark>$1</mark>').replace(/\{\{(.+?)\}\}/g, '<span class="bind">$1</span>');
+}
+const STATUS_TXT = { good: '✓ Nära målet', warn: '! Avviker', bad: '✕ Problem' };
+
+function logoHtml(p, size) {
+  return '<span class="logo" style="--s:' + size + 'px">' +
+    '<img src="img/partier/' + esc(p.code) + '.svg" alt="Logotyp: ' + esc(p.name) + '" width="' + size + '" height="' + size + '"' +
+    ' data-abbr="' + esc(p.abbr) + '" data-name="' + esc(p.name) + '" onerror="logoFallback(this)">' +
+    '</span>';
+}
+/* Saknas logotypfilen visas en neutral textbricka i samma stil för alla partier */
+function logoFallback(img) {
+  const fb = document.createElement('span');
+  fb.className = 'logo-fb';
+  fb.setAttribute('role', 'img');
+  fb.setAttribute('aria-label', img.dataset.name + ' (' + img.dataset.abbr + ')');
+  fb.textContent = img.dataset.abbr;
+  img.replaceWith(fb);
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  window.scrollTo(0, 0);
+  const h = document.querySelector('#' + id + ' h1, #' + id + ' h2');
+  if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   STARTFLÖDE: läge → parti → partikort → scenario
+   ════════════════════════════════════════════════════════════════════ */
+const G = { mode: null, party: null, scenario: null };
+
+function renderModes() {
+  $('mode-list').innerHTML = DATA.modes.map(m =>
+    '<button class="choice" data-mode="' + m.id + '"' + (m.ready ? '' : ' disabled aria-disabled="true"') + '>' +
+      '<span class="ico" aria-hidden="true">' + m.icon + '</span>' +
+      '<span><h3>' + esc(m.title) + '</h3><p><b>' + esc(m.role) + '.</b> ' + esc(m.text) + '</p>' +
+      (m.ready ? '' : '<span class="soon">Kommer snart</span>') + '</span></button>').join('');
+  $('mode-list').querySelectorAll('button:not(:disabled)').forEach(b => b.onclick = () => {
+    G.mode = b.dataset.mode; show('screen-party');
+  });
+}
+
+function renderParties() {
+  $('party-list').innerHTML = DATA.parties.map(p =>
+    '<button class="choice" data-party="' + p.code + '">' + logoHtml(p, 64) +
+      '<span><h3>' + esc(p.name) + ' (' + esc(p.abbr) + ')</h3><p>' + esc(p.ideology.split('.')[0]) + '</p></span></button>').join('');
+  $('party-list').querySelectorAll('button').forEach(b => b.onclick = () => {
+    G.party = DATA.parties.find(p => p.code === b.dataset.party);
+    renderPartyCard(); show('screen-partycard');
+  });
+}
+
+function renderPartyCard() {
+  const p = G.party;
+  $('party-card').innerHTML =
+    '<div class="party-head">' + logoHtml(p, 88) +
+      '<div><p class="step-lbl" style="margin:0">Partikort</p><h2 id="h-partycard">' + esc(p.name) + ' (' + esc(p.abbr) + ')</h2></div></div>' +
+    '<p class="ideology">' + esc(p.ideology) + '</p>' +
+    '<h3>Ekonomisk politik</h3><ul class="policy">' + p.policy.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>' +
+    '<p class="src-note">Sammanfattat från partiets valmanifest och program inför valet 2026.</p>';
+}
+
+function renderScenarios() {
+  $('scen-list').innerHTML = DATA.scenarios.map(s =>
+    '<button class="choice" data-scen="' + s.id + '"' + (s.ready ? '' : ' disabled aria-disabled="true"') + '>' +
+      '<span class="ico" aria-hidden="true">' + s.icon + '</span>' +
+      '<span><h3>' + esc(s.title) + '</h3><p>' + esc(s.teaser) + '</p>' +
+      (s.ready ? '' : '<span class="soon">Kommer snart</span>') + '</span></button>').join('');
+  $('scen-list').querySelectorAll('button:not(:disabled)').forEach(b => b.onclick = () => {
+    G.scenario = DATA.scenarios.find(s => s.id === b.dataset.scen);
+    startGame();
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   SPELET
+   ════════════════════════════════════════════════════════════════════ */
+let S = null; // speltillstånd
+
+function startGame() {
+  S = { round: 1, hist: [Object.assign({}, G.scenario.start)], choices: [], cost: 0,
+        sel: null, pred: null, preds: [], phase: 'choose' };
+  renderRound();
+  show('screen-game');
+}
+
+function demandText(D) { return DATA.reportByDemand.find(r => D <= r.maxD).text; }
+function overheatLevel(D) { const M = DATA.model; return D > M.overheatD ? 'bad' : D > M.riskD ? 'warn' : null; }
+function alertHtml(D) {
+  const lv = overheatLevel(D);
+  if (lv === 'bad') return '<div class="alert bad" role="alert"><strong>⚠ Överhettning</strong>' + esc(DATA.texts.overheat) + '</div>';
+  if (lv === 'warn') return '<div class="alert warn"><strong>! Risk för överhettning</strong>' + esc(DATA.texts.risk) + '</div>';
+  return '';
+}
+
+function renderTop() {
+  const R = DATA.model.rounds;
+  let bars = '';
+  for (let i = 1; i <= R; i++) bars += '<span class="' + (i < S.round || (i === S.round && S.phase === 'outcome') ? 'done' : i === S.round ? 'now' : '') + '"></span>';
+  $('game-top').innerHTML = logoHtml(G.party, 64) +
+    '<div class="meta"><div class="t">Halvår ' + S.round + ' av ' + R + '</div>' +
+    '<div class="s">' + esc(G.party.name) + ' · ' + esc(G.scenario.title) + '</div>' +
+    '<div class="rounds" aria-hidden="true">' + bars + '</div></div>';
+}
+
+function renderReport() {
+  const cur = S.hist[S.round - 1];
+  const shock = G.scenario.shocks && G.scenario.shocks[S.round];
+  const text = S.round === 1 ? G.scenario.intro
+    : 'Arbetslösheten är ' + fmt(cur.u) + ' % och tillväxten ' + fmt(cur.g) + ' %. ' + demandText(cur.D);
+  $('report').innerHTML = '<p class="kicker">Lägesrapport · Halvår ' + S.round + '</p><p>' + esc(text) + '</p>' +
+    (shock ? '<p class="news"><b>📰 Nyhet:</b> ' + esc(shock.news) + '</p>' : '') +
+    (S.round > 1 ? alertHtml(cur.D) : '');
+}
+
+function metersHtml(cur, prev) {
+  const tiles = DATA.meters.map(m => {
+    const v = cur[m.key], st = m.status(v);
+    let delta = '';
+    if (prev) {
+      const d = Math.round((v - prev[m.key]) * 10) / 10;
+      delta = d === 0 ? '→ oförändrad' : (d > 0 ? '▲ ' : '▼ ') + fmtSigned(d) + ' procentenheter';
+    }
+    return '<div class="meter ' + st + '"><div class="lbl">' + esc(m.label) + '</div>' +
+      '<div class="val">' + fmt(v) + ' <small>' + esc(m.unit) + '</small></div>' +
+      '<div class="delta">' + delta + '</div>' +
+      '<div class="goal">' + esc(m.goal) + '</div>' +
+      '<span class="chip ' + st + '">' + STATUS_TXT[st] + '</span></div>';
+  }).join('');
+  const debtD = prev ? ' (' + fmtSigned(cur.debt - prev.debt) + ')' : '';
+  const costTxt = S.cost > 0.001 ? 'kostar ' + fmt(S.cost) + ' % av BNP per halvår'
+                : S.cost < -0.001 ? 'sparar ' + fmt(-S.cost) + ' % av BNP per halvår' : 'inga nya beslut i kraft';
+  return '<div class="meters">' + tiles + '</div>' +
+    '<div class="minor-row"><span>Statsskuld: <b>' + fmt(cur.debt) + ' % av BNP</b>' + debtD + '</span>' +
+    '<span>Dina beslut i kraft: <b>' + costTxt + '</b></span></div>';
+}
+
+function renderActions() {
+  const list = actionsFor(G.party, G.scenario).concat([DATA.doNothing]);
+  $('actions').innerHTML = list.map(a => {
+    const lvl = Math.abs(a.c) <= 0.001 ? 0 : Math.abs(a.c) <= 0.3 ? 1 : Math.abs(a.c) <= 0.5 ? 2 : Math.abs(a.c) <= 0.7 ? 3 : 4;
+    let dots = ''; for (let i = 1; i <= 4; i++) dots += '<i class="' + (i <= lvl ? 'on' : '') + '"></i>';
+    const costTxt = a.c > 0 ? 'Kostar ca ' + fmt(a.c) + ' % av BNP' : a.c < 0 ? 'Sparar ca ' + fmt(-a.c) + ' % av BNP' : 'Ingen ny kostnad';
+    const kind = a.e > 0 ? '<span class="tag">Expansiv</span>' : a.e < 0 ? '<span class="tag">Åtstramande</span>' : '';
+    const label = !a.label ? '' : a.label.type === 'gjorde'
+      ? '<span class="tag hist">🏛️ Gjorde när de styrde (' + esc(a.label.years) + ')</span>'
+      : '<span class="tag prop">📝 Föreslår nu</span>';
+    const sel = S.sel === a.id;
+    return '<button class="act" data-act="' + a.id + '" aria-pressed="' + sel + '">' +
+      '<span class="check" aria-hidden="true">' + (sel ? '✓' : '') + '</span>' +
+      '<span class="name">' + esc(a.name) + '</span><span class="desc">' + esc(a.desc) + '</span>' +
+      '<span class="cost"><span class="dots" aria-hidden="true">' + dots + '</span>' + costTxt + '</span>' +
+      '<span class="tags">' + kind + label + '</span></button>';
+  }).join('');
+  $('actions').querySelectorAll('.act').forEach(b => b.onclick = () => {
+    S.sel = b.dataset.act; renderActions(); updateCommit();
+    const nb = $('actions').querySelector('[data-act="' + S.sel + '"]'); if (nb) nb.focus();
+  });
+}
+
+const PRED = [{ k: 'up', t: '↑ Stiger' }, { k: 'flat', t: '→ Ungefär oförändrad' }, { k: 'down', t: '↓ Sjunker' }];
+function renderPred() {
+  $('pred-btns').innerHTML = PRED.map(p => '<button data-pred="' + p.k + '" aria-pressed="' + (S.pred === p.k) + '">' + p.t + '</button>').join('');
+  $('pred-btns').querySelectorAll('button').forEach(b => b.onclick = () => {
+    S.pred = S.pred === b.dataset.pred ? null : b.dataset.pred; renderPred();
+    $('pred-btns').querySelector('[data-pred="' + b.dataset.pred + '"]').focus();
+  });
+}
+function updateCommit() {
+  const b = $('btn-commit');
+  b.disabled = !S.sel;
+  b.textContent = S.sel ? 'Genomför beslutet →' : 'Välj en åtgärd först';
+}
+
+function renderRound() {
+  S.phase = 'choose'; S.sel = null; S.pred = null;
+  renderTop(); renderReport();
+  $('meters').innerHTML = metersHtml(S.hist[S.round - 1], S.round > 1 ? S.hist[S.round - 2] : null);
+  $('charts').innerHTML = chartsHtml(S.hist);
+  renderActions(); renderPred(); updateCommit();
+  $('phase-choose').hidden = false; $('phase-outcome').hidden = true;
+}
+
+function commit() {
+  if (!S.sel) return;
+  const party = G.party, sc = G.scenario;
+  const a = findAction(party, S.sel);
+  const prevA = S.choices.length ? findAction(party, S.choices[S.choices.length - 1]) : null;
+  const prev = S.hist[S.round - 1];
+  S.cost += a.c;
+  const next = stepModel(prev, prevA ? prevA.e : 0, S.cost, sc.shocks && sc.shocks[S.round], sc);
+  S.hist.push(next); S.choices.push(a.id);
+  const du = next.u - prev.u;
+  const real = du > DATA.model.flatU ? 'up' : du < -DATA.model.flatU ? 'down' : 'flat';
+  S.preds.push(S.pred ? { pred: S.pred, real } : null);
+  S.phase = 'outcome';
+  renderOutcome(a, prevA, prev, next, real);
+}
+
+function renderOutcome(a, prevA, prev, next, real) {
+  renderTop();
+  const oldAlert = $('report').querySelector('.alert'); if (oldAlert) oldAlert.remove(); // visa bara det nya läget
+  $('meters').innerHTML = metersHtml(next, prev) + alertHtml(next.D);
+  $('charts').innerHTML = chartsHtml(S.hist);
+  const predTxt = { up: '↑ stiger', flat: '→ ungefär oförändrad', down: '↓ sjunker' };
+  const du = next.u - prev.u;
+  const realTxt = real === 'up' ? 'steg ' + fmt(du) + ' procentenheter' : real === 'down' ? 'sjönk ' + fmt(-du) + ' procentenheter' : 'var ungefär oförändrad';
+  const p = S.preds[S.preds.length - 1];
+  const predRes = p ? '<p class="pred-res">Du gissade att arbetslösheten ' + predTxt[p.pred] + '. Den ' + realTxt + '. ' +
+      (p.pred === real ? '✓ Din förutsägelse stämde.' : '✕ Det blev inte som du trodde.') + '</p>'
+    : '<p class="pred-res">Arbetslösheten ' + realTxt + '.</p>';
+  const lagTxt = prevA
+    ? 'Efterfrågan det här halvåret påverkades av förra halvårets beslut: <b>' + esc(prevA.name) + '</b>.'
+    : 'Det här är första halvåret, så inget tidigare beslut hann påverka efterfrågan.';
+  $('outcome-head').innerHTML = '<p>Du valde <b>' + esc(a.name) + '</b>.</p>' + predRes +
+    '<div class="delay">⏳ <b>Fördröjning:</b> ' + lagTxt + ' Ditt nya beslut påverkar efterfrågan först nästa halvår, men kostnaden syns i saldot direkt.' +
+    (S.round === DATA.model.rounds && a.e !== 0 ? ' Spelet slutar nu, så det här beslutet hinner inte påverka efterfrågan inom spelet.' : '') + '</div>';
+  $('chain').innerHTML = a.chain.map(s => '<li>' + richText(s) + '</li>').join('');
+  const li = arr => arr.map(w => '<li><b>' + esc(w.who) + '</b><span>' + esc(w.why) + '</span></li>').join('');
+  $('who').innerHTML = '<div class="win"><h4>👍 Vem vinner?</h4><ul>' + li(a.winners) + '</ul></div>' +
+                       '<div class="lose"><h4>👎 Vem förlorar?</h4><ul>' + li(a.losers) + '</ul></div>';
+  $('reflect').textContent = DATA.reflections[(S.round - 1) % DATA.reflections.length];
+  $('btn-next').textContent = S.round >= DATA.model.rounds ? 'Se sammanfattningen →' : 'Nästa halvår →';
+  $('phase-choose').hidden = true; $('phase-outcome').hidden = false;
+  $('h-outcome').scrollIntoView({ block: 'start' });
+  window.scrollBy(0, -70);
+  $('h-outcome').focus({ preventScroll: true });
+}
+
+function nextRound() {
+  if (S.round >= DATA.model.rounds) return showEnd();
+  S.round++;
+  renderRound();
+  $('report').scrollIntoView({ block: 'start' });
+  window.scrollBy(0, -70);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   DIAGRAM – små multiplar i SVG, en egen axel per mätare
+   ════════════════════════════════════════════════════════════════════ */
+function chartsHtml(hist) {
+  const R = DATA.model.rounds, W = 220, H = 120, L = 30, Rp = 30, T = 10, B = 22;
+  const xs = i => L + (W - L - Rp) * i / R;
+  const panels = DATA.meters.map(m => {
+    const vals = hist.map(h => h[m.key]);
+    let lo = Math.min(m.target, ...vals), hi = Math.max(m.target, ...vals);
+    const pad = Math.max(0.6, (hi - lo) * 0.15); lo -= pad; hi += pad;
+    const ys = v => T + (H - T - B) * (hi - v) / (hi - lo);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(m.label) + ': ' +
+      vals.map((v, i) => (i === 0 ? 'start ' : 'halvår ' + i + ' ') + fmt(v)).join(', ') + '">';
+    // mållinje
+    s += '<line x1="' + L + '" x2="' + (W - Rp) + '" y1="' + ys(m.target) + '" y2="' + ys(m.target) + '" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    s += '<text x="' + (W - Rp + 3) + '" y="' + (ys(m.target) + 4) + '" font-size="11" fill="#166534">mål</text>';
+    // nollinje om den syns
+    if (lo < 0 && hi > 0 && m.target !== 0) s += '<line x1="' + L + '" x2="' + (W - Rp) + '" y1="' + ys(0) + '" y2="' + ys(0) + '" stroke="#cbd5e1" stroke-width="1"/>';
+    // y-axeln: min och max
+    s += '<text x="' + (L - 4) + '" y="' + (T + 4) + '" font-size="11" fill="#64748b" text-anchor="end">' + fmt(hi, 0) + '</text>';
+    s += '<text x="' + (L - 4) + '" y="' + (H - B + 3) + '" font-size="11" fill="#64748b" text-anchor="end">' + fmt(lo, 0) + '</text>';
+    // x-axel
+    s += '<line x1="' + L + '" x2="' + (W - Rp) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#e2e8f0"/>';
+    for (let i = 0; i <= R; i++) s += '<text x="' + xs(i) + '" y="' + (H - 6) + '" font-size="11" fill="#64748b" text-anchor="middle">' + (i === 0 ? 'S' : i) + '</text>';
+    // linje + punkter
+    s += '<polyline fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' +
+      vals.map((v, i) => xs(i) + ',' + ys(v)).join(' ') + '"/>';
+    vals.forEach((v, i) => {
+      s += '<g><title>' + (i === 0 ? 'Start' : 'Halvår ' + i) + ': ' + fmt(v) + ' ' + esc(m.unit) + '</title>' +
+        '<circle cx="' + xs(i) + '" cy="' + ys(v) + '" r="10" fill="transparent"/>' +
+        '<circle cx="' + xs(i) + '" cy="' + ys(v) + '" r="4" fill="#334155" stroke="#fff" stroke-width="2"/></g>';
+    });
+    const last = vals[vals.length - 1], lx = xs(vals.length - 1);
+    const falling = vals.length > 1 && last < vals[vals.length - 2];
+    let ly = falling ? ys(last) + 17 : ys(last) - 8;
+    ly = clamp(ly, T + 2, H - B - 2);
+    s += '<text x="' + (lx + 7 > W - Rp ? lx - 6 : lx + 7) + '" y="' + ly + '" font-size="12" font-weight="700" fill="#0f172a" text-anchor="' + (lx + 7 > W - Rp ? 'end' : 'start') + '">' + fmt(last) + '</text>';
+    s += '</svg>';
+    return '<div class="chart"><div class="ct">' + esc(m.label) + ' <span style="font-weight:400">(' + esc(m.unit) + ')</span></div>' + s + '</div>';
+  }).join('');
+  return '<div class="charts">' + panels + '</div>' +
+    '<p class="hint" style="margin-top:6px">S = start. Streckad grön linje = målet.</p>' +
+    '<details class="tbl"><summary>Visa som tabell</summary><div class="tbl-wrap">' + tableHtml(hist, false) + '</div></details>';
+}
+
+function tableHtml(hist, withChoices) {
+  let h = '<table><thead><tr><th>Halvår</th>' + (withChoices ? '<th class="l">Beslut</th>' : '') +
+    DATA.meters.map(m => '<th>' + esc(m.label) + '</th>').join('') + '<th>Statsskuld</th></tr></thead><tbody>';
+  hist.forEach((st, i) => {
+    const a = i > 0 && S.choices[i - 1] ? findAction(G.party, S.choices[i - 1]) : null;
+    h += '<tr><td>' + (i === 0 ? 'Start' : i) + '</td>' + (withChoices ? '<td class="l">' + (a ? esc(a.name) : '–') + '</td>' : '') +
+      DATA.meters.map(m => '<td>' + fmt(st[m.key]) + '</td>').join('') + '<td>' + fmt(st.debt) + '</td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   SLUTSKÄRM
+   ════════════════════════════════════════════════════════════════════ */
+function showEnd() {
+  const h = S.hist, a = h[0], z = h[h.length - 1];
+  const acts = S.choices.map(id => findAction(G.party, id));
+  const nExp = acts.filter(x => x.e > 0).length, nTight = acts.filter(x => x.e < 0).length, nNone = acts.filter(x => x.e === 0).length;
+  const hot = h.map((s, i) => i > 0 && overheatLevel(s.D) === 'bad' ? i : null).filter(i => i !== null);
+  const goals = DATA.meters.filter(m => m.status(z[m.key]) === 'good').map(m => m.label.toLowerCase());
+  const predsMade = S.preds.filter(Boolean);
+
+  $('end-sub').textContent = G.party.name + ' · ' + G.scenario.title;
+  const items = [
+    'Du tog ' + nExp + ' expansiva beslut, ' + nTight + ' åtstramande beslut och valde att inte göra något nytt ' + nNone + ' gång' + (nNone === 1 ? '' : 'er') + '.',
+    'Arbetslösheten gick från ' + fmt(a.u) + ' % till ' + fmt(z.u) + ' % (målet var under 7 %).',
+    'Tillväxten gick från ' + fmt(a.g) + ' % till ' + fmt(z.g) + ' % och inflationen från ' + fmt(a.pi) + ' % till ' + fmt(z.pi) + ' % (målet var ca 2 % för båda).',
+    'Statens saldo gick från ' + fmt(a.saldo) + ' % till ' + fmt(z.saldo) + ' % av BNP, och statsskulden från ' + fmt(a.debt) + ' % till ' + fmt(z.debt) + ' % av BNP.',
+    hot.length ? 'Ekonomin var överhettad under halvår ' + hot.join(', ') + '.' : 'Ekonomin blev aldrig överhettad.',
+    'Mätare nära målet efter sista halvåret: ' + (goals.length ? goals.join(', ') : 'ingen') + ' (' + goals.length + ' av 4).',
+    predsMade.length ? 'Din förutsägelse om arbetslösheten stämde ' + predsMade.filter(p => p.pred === p.real).length + ' av ' + predsMade.length + ' gånger.' : 'Du gjorde inga förutsägelser den här gången.',
+    'I modellen finns ingen väg där alla mätare når målet utan att något annat kostar. Fundera på vilka avvägningar du gjorde och vilka grupper som fick betala.'
+  ];
+  $('end-assess').innerHTML = items.map(t => '<li>' + esc(t) + '</li>').join('');
+  $('end-charts').innerHTML = chartsHtml(h);
+  $('end-table').innerHTML = tableHtml(h, true);
+  $('answer').value = '';
+  $('copy-msg').textContent = '';
+  show('screen-end');
+}
+
+function renderBank() {
+  const mk = (w, cls) => '<button type="button" class="' + cls + '" data-word="' + esc(w) + '">' + esc(w) + '</button>';
+  $('bank-terms').innerHTML = DATA.wordBank.terms.map(w => mk(w, 'w-term')).join('');
+  $('bank-binds').innerHTML = DATA.wordBank.binders.map(w => mk(w, 'w-bind')).join('');
+  document.querySelectorAll('.bank button').forEach(b => b.onclick = () => insertWord(b.dataset.word));
+}
+function insertWord(w) {
+  const ta = $('answer');
+  const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? ta.value.length;
+  const before = ta.value.slice(0, s), after = ta.value.slice(e);
+  const pre = before && !/\s$/.test(before) ? ' ' : '';
+  const post = after && !/^\s/.test(after) ? ' ' : ' ';
+  ta.value = before + pre + w + post + after;
+  const pos = (before + pre + w + post).length;
+  ta.focus(); ta.setSelectionRange(pos, pos);
+}
+function copyAnswer() {
+  const txt = $('answer').value.trim();
+  const msg = $('copy-msg');
+  if (!txt) { msg.style.color = 'var(--bad)'; msg.textContent = 'Skriv något i rutan först.'; return; }
+  const full = 'Stabiliseringspolitik – simulator (' + G.party.name + ', ' + G.scenario.title + ')\n\n' + txt;
+  const ok = () => { msg.style.color = ''; msg.textContent = '✓ Kopierat! Klistra in svaret där din lärare vill ha det.'; };
+  const fallback = () => {
+    const t = document.createElement('textarea'); t.value = full; t.setAttribute('readonly', '');
+    t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+    let done = false; try { done = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    if (done) ok(); else { msg.style.color = 'var(--bad)'; msg.textContent = 'Det gick inte att kopiera automatiskt. Markera texten och kopiera själv.'; }
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(full).then(ok, fallback);
+  else fallback();
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   KOPPLINGAR
+   ════════════════════════════════════════════════════════════════════ */
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+$('btn-commit').onclick = commit;
+$('btn-next').onclick = nextRound;
+$('btn-copy').onclick = copyAnswer;
+$('btn-again').onclick = startGame;
+$('btn-party').onclick = () => show('screen-party');
+
+/* Smart tillbaka-navigering: history.back() inom samma domän, annars områdessidan */
+$('back-link').addEventListener('click', function (e) {
+  e.preventDefault();
+  const ref = document.referrer;
+  let sameHost = false;
+  try { sameHost = !!ref && new URL(ref).hostname === location.hostname; } catch (err) {}
+  if (sameHost) history.back(); else window.location.href = 'sh1a2_samhallsekonomi.html';
+});
+
+renderModes(); renderParties(); renderScenarios(); renderBank();
+window.SIM = { DATA, simulate, stepModel }; // för kalibrering/test
+</script>
+<script src="feedback-widget.js" defer></script>
+</body>
+</html>
