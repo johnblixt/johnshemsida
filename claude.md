@@ -897,6 +897,83 @@ Centrala tillståndsvariabler (globala): `jpTeamCount`, `jpTeams` (`[{name,score
 
 ---
 
+## Sidtyp: Gamla prov (öva skrivande med facit)
+
+Gamla prov är en stående sidtyp för områden som avslutas med ett skriftligt prov. Eleverna övar på påhittade "gamla prov" i samma format som det riktiga provet. De skriver sitt eget svar först och vänder sedan för att jämföra med facit. Elever som inte kan eller orkar skriva får vända direkt och läsa facit.
+
+### Filer och placering
+- Källfil: `[kurs]_[omrade]_gamlaprov.md` i repot. Sidan byggs alltid från källfilen, aldrig med frågor skrivna direkt i HTML.
+- Sida: `[kurs]_[omrade]_gamlaprov.html`.
+- På områdets hubbsida ligger kortet direkt efter quizet. Ordningen blir: Begrepp → Pluggmaterial → Quiz → Gamla prov → Jeopardy (Jeopardy är alltid sist).
+- Följ kursens färg och övriga standarder i den här filen: tillbakanavigering med `document.referrer`, mobilläge under 768px, `VIEW_LABELS`-mönstret.
+
+### Källfilens format
+```
+# [Kurs] – [Område]: Gamla prov
+
+## Prov A
+### Uppgift 1 (E) – 2 p
+Frågetext.
+**Svar E:** …
+**Bedömning:** vad som krävs för poäng.
+
+### Uppgift 2 (E/C/A) – 6 p
+Frågetext.
+**Svar E:** ett komplett svar på E-nivå.
+**Svar C:** ett komplett svar på C-nivå, där det som är nytt jämfört med E är markerat med ==dubbla likhetstecken==.
+**Svar A:** ett komplett svar på A-nivå, där det som är nytt jämfört med C är markerat på samma sätt.
+**Skillnad C:** 2–3 punkter om vad som gör svaret till ett C-svar.
+**Skillnad A:** 2–3 punkter om vad som gör svaret till ett A-svar.
+**Bedömning:** …
+
+## Prov B
+…
+```
+- Ett område har 2–4 prov, och varje prov har 4–6 uppgifter med en blandning av E, C och A.
+- Facit skrivs som hela svar, ett för varje nivå som uppgiften tillåter. Varje svar ska kunna läsas för sig. Uppgifter som bara prövar fakta har bara Svar E.
+- Uppgifter som tillåter analys eller värdering har alltid Svar E, C och A. Eleven ska kunna se skillnaden mellan ett E-svar och ett C- eller A-svar på samma fråga.
+
+### Visningslägen (VIEW_LABELS)
+1. **Fråga för fråga** (startläge): ett kort per uppgift.
+   - Överst: provets namn, uppgiftens nummer, nivå (E, C eller A) och poäng.
+   - En textruta: "Skriv ditt svar innan du vänder (valfritt)". Knappen **Vänd** fungerar alltid, även om rutan är tom.
+   - Efter Vänd: elevens eget svar visas överst (om det finns något). Under det finns flikarna **E-svar | C-svar | A-svar**, och E-svar är valt från början. Uppgifter som bara har Svar E visar inga flikar.
+   - I C-svar och A-svar är det som är nytt jämfört med nivån under markerat i kursens färg, och rutan **Det här gör svaret till C** eller **Det här gör svaret till A** står under svaret. Knappen **Jämför E och A** visar svaren bredvid varandra (under varandra i mobilläge).
+   - **Bedömning** står sist.
+   - Efter Vänd: knapparna **Öva igen** och **Kan det**, samma som i tentapluggets flashcards.
+2. **Hela provet**: alla uppgifter i ett prov under varandra, var och en med en textruta. Längst ner finns knappen **Visa facit för hela provet**.
+3. **Bara facit**: frågor och facit, utan textrutor, för den som vill läsa. Här visas E-, C- och A-svaren under varandra med markeringarna.
+
+### Sparande och framsteg
+Elevens framsteg ska aldrig försvinna av misstag. Allt sparas i `localStorage` på enheten under nyckeln `gp_[kurs]_[omrade]`. Det finns ingen inloggning och ingen server, samma enhetslokala mönster som på de andra sidtyperna.
+- **Vad som sparas per uppgift** (nyckel = provets bokstav + uppgiftens nummer, till exempel `A3`, så att sparad data överlever ändringar i källfilen):
+  - elevens text, som sparas automatiskt medan eleven skriver (cirka en halv sekund efter sista tangenttrycket)
+  - status: Inte påbörjad, Påbörjad (det finns text), Vänd (eleven har sett facit) eller Kan det
+- **Var eleven var:** senaste prov, uppgift och visningsläge sparas. Nästa gång visas knappen **Fortsätt där du slutade** överst.
+- **Översikt överst på sidan:** varje prov visas med en framstegsstapel ("4 av 6 kan det") och statusikoner per uppgift, så att eleven ser vad som återstår. Det finns också en total för hela sidan.
+- **Hubbkortet** visar andelen uppgifter markerade "Kan det" för hela sidan.
+- **Kan det kan ångras:** en uppgift som är markerad Kan det kan sättas tillbaka till Öva igen.
+- **Knappar:** **Kopiera mina svar** kopierar alla svar som ren text, som säkerhetskopia eller för att klistra in i Classroom. **Rensa mina svar** ber om bekräftelse inuti sidan, inte med `confirm()`, och rensar bara den här sidans nyckel.
+- **Information till eleven**, i liten text under översikten: "Dina svar sparas i den här webbläsaren. Byter du dator eller rensar webbläsaren följer de inte med. Använd Kopiera mina svar om du vill spara dem."
+- **Tålig kod:** all läsning och skrivning till localStorage ligger i try/catch. Om lagringen inte fungerar, till exempel i privat läge, fungerar sidan ändå och visar en kort notis om att svaren inte sparas.
+- Sidan har ingen rang och ingen dagskod, eftersom eleven bedömer sig själv och resultatet därför inte går att verifiera.
+
+### Innehållsregler
+- **Röd tråd:** Gamla prov är sista steget i kedjan Pluggmaterial → Begrepp → Quiz → Gamla prov. De flesta uppgifterna är områdets quizfrågor omgjorda till öppna skrivfrågor:
+  - **E:** en quizfråga blir "Förklara …" eller "Beskriv …" (samma kunskap, men eleven skriver svaret själv).
+  - **C:** quizfrågan kopplas till ett fall eller ett exempel: "Förklara varför …" eller "Använd … på fallet".
+  - **A:** två eller flera quizfrågor vävs ihop till ett resonemang som eleven ska värdera.
+- Begreppen i uppgifterna och facit heter samma sak som i områdets begreppslista. Facit använder pluggmaterialets förklaringar, med egna ord.
+- Varje uppgift i källfilen har en källrad som inte visas för eleven, till exempel `<!-- källa: quiz 4, 7 · begrepp: rättsmedvetande -->`, så att den röda tråden går att kontrollera.
+- Frågorna följer områdets checklista och har samma format, nivåer och poäng som det riktiga provet. De får inte vara kopior av det riktiga provet.
+- Juridik: frågetexten får inte avslöja lagrummet eller paragrafnumret. Lagrummet står bara i facit.
+- Juridisk metod: facit skrivs som löpande text enligt de fyra stegen (frågan, lagen, rekvisiten, slutsatsen), utan rubriker.
+- Rättsfilosofi: A-facit följer femstegsmodellen (påstående, argument, teori, motargument, slutsats).
+- Facit skrivs med egna ord. Text från lärarhandledningar eller läroböcker kopieras aldrig.
+- Språket är enkelt och skrivs i du-form. Ämnesorden behålls.
+
+---
+
 ## Miljonär-spel
 
 ### Syfte
