@@ -906,6 +906,7 @@ Gamla prov är en stående sidtyp för områden som avslutas med ett skriftligt 
 - Sida: `[kurs]_[omrade]_gamlaprov.html`.
 - På områdets hubbsida ligger kortet direkt efter quizet. Ordningen blir: Begrepp → Pluggmaterial → Quiz → Gamla prov → Jeopardy (Jeopardy är alltid sist).
 - Följ kursens färg och övriga standarder i den här filen: tillbakanavigering med `document.referrer`, mobilläge under 768px, `VIEW_LABELS`-mönstret.
+- **Lagbok (juridiksidor):** lagtexten ligger i `[kurs]_lagtext.md` bredvid källfilen och ändras aldrig. Knappen **Lagboken** finns alltid i sidhuvudet, och uppgifter som kräver juridisk metod har **Öppna lagen** vid textrutan, med uppgiftens lagar som flikar plus **Alla lagar**, kapitelmeny och ordsökning. Panel till höger (cirka 45 %) från 768px, helskärmsblad med **Tillbaka till mitt svar** i mobilläge. Inget lagrum markeras före Vänd; efter Vänd blir lagrum i facit länkar till paragrafen. Referens: `ros_gamlaprov.html`.
 
 ### Källfilens format
 ```
