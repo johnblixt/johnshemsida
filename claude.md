@@ -941,7 +941,7 @@ Frågetext.
    - Efter Vänd: elevens eget svar visas överst (om det finns något). Under det finns flikarna **E-svar | C-svar | A-svar**, och E-svar är valt från början. Uppgifter som bara har Svar E visar inga flikar.
    - I C-svar och A-svar är det som är nytt jämfört med nivån under markerat i kursens färg, och rutan **Det här gör svaret till C** eller **Det här gör svaret till A** står under svaret. Knappen **Jämför E och A** visar svaren bredvid varandra (under varandra i mobilläge).
    - **Bedömning** står sist.
-   - Efter Vänd: knapparna **Öva igen** och **Kan det**, samma som i tentapluggets flashcards.
+   - Efter Vänd: knapparna **Öva igen** och **Kan det**, samma som i tentapluggets flashcards. Båda sparar markeringen och går direkt vidare till nästa uppgift som inte är markerad Kan det (efter sista uppgiften börjar det om från början). **Ångra – öva igen** på en uppgift som redan är markerad går inte vidare.
 2. **Hela provet**: alla uppgifter i ett prov under varandra, var och en med en textruta. Längst ner finns knappen **Visa facit för hela provet**.
 3. **Bara facit**: frågor och facit, utan textrutor, för den som vill läsa. Här visas E-, C- och A-svaren under varandra med markeringarna.
 
@@ -950,7 +950,7 @@ Elevens framsteg ska aldrig försvinna av misstag. Allt sparas i `localStorage` 
 - **Vad som sparas per uppgift** (nyckel = provets bokstav + uppgiftens nummer, till exempel `A3`, så att sparad data överlever ändringar i källfilen):
   - elevens text, som sparas automatiskt medan eleven skriver (cirka en halv sekund efter sista tangenttrycket)
   - status: Inte påbörjad, Påbörjad (det finns text), Vänd (eleven har sett facit) eller Kan det
-- **Var eleven var:** senaste prov, uppgift och visningsläge sparas. Nästa gång visas knappen **Fortsätt där du slutade** överst.
+- **Var eleven var:** senaste prov, uppgift, visningsläge och om facit var framme sparas (även vilka prov som har facit framme i Hela provet). När sidan öppnas igen återställs allt automatiskt, så eleven står där hen slutade. Överst visas knappen **Fortsätt där du slutade – Prov B, uppgift 3**, som bara scrollar ner till uppgiften.
 - **Översikt överst på sidan:** varje prov visas med en framstegsstapel ("4 av 6 kan det") och statusikoner per uppgift, så att eleven ser vad som återstår. Det finns också en total för hela sidan.
 - **Hubbkortet** visar andelen uppgifter markerade "Kan det" för hela sidan.
 - **Kan det kan ångras:** en uppgift som är markerad Kan det kan sättas tillbaka till Öva igen.
