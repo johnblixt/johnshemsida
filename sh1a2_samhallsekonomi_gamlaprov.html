@@ -295,7 +295,8 @@ function knownCount(list) { return list.filter(t => statusOf(t.key) === 'known')
 
 function saveLast() {
   const t = view === 'fraga' ? ALL[curIdx] : null;
-  store.last = { view: view, prov: PROVS[curProv] ? PROVS[curProv].letter : null, task: t ? t.key : null };
+  store.last = { view: view, prov: PROVS[curProv] ? PROVS[curProv].letter : null, task: t ? t.key : null, open: !!(t && shown[t.key]) };
+  store.provFacit = Object.keys(provFacit).filter(k => provFacit[k]);
   saveStore();
 }
 
@@ -340,13 +341,24 @@ function flip(key) {
   flushTyping();
   shown[key] = true;
   if (!rec(key).flipped) setRec(key, { flipped: true });
-  syncHub(); render();
+  saveLast(); syncHub(); render();
 }
-function judge(key, know) {
+// next = true: i Fråga för fråga går eleven vidare till nästa uppgift efter Öva igen / Kan det
+function judge(key, know, next) {
   setRec(key, { flipped: true, known: !!know });
-  syncHub(); render();
+  syncHub();
+  if (next && view === 'fraga') { nextTask(); return; }
+  render();
 }
-function hideFacit(key) { shown[key] = false; render(); }
+// Nästa uppgift som inte är markerad Kan det. Efter sista uppgiften börjar den om från början.
+function nextTask() {
+  for (let s = 1; s <= ALL.length; s++) {
+    const i = (curIdx + s) % ALL.length;
+    if (statusOf(ALL[i].key) !== 'known') { shown[ALL[i].key] = false; goTask(i); return; }
+  }
+  render(); // eleven kan alla uppgifter
+}
+function hideFacit(key) { shown[key] = false; saveLast(); render(); }
 function setTab(key, lv) { tabSel[key] = lv; render(); }
 function toggleCompare(key) { compareOpen[key] = !compareOpen[key]; render(); }
 function setView(v) { flushTyping(); view = v; showContinue = false; saveLast(); render(); window.scrollTo(0, 0); }
@@ -363,22 +375,33 @@ function goTask(idx) {
   const c = document.getElementById('task-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function goKey(key) { goTask(ALL.findIndex(t => t.key === key)); }
-function continueLast() {
+// Körs när sidan laddas: eleven hamnar direkt där hen var, med facit framme om det var framme.
+function restoreLast() {
   const l = store.last || {};
+  (Array.isArray(store.provFacit) ? store.provFacit : []).forEach(k => { provFacit[k] = true; });
+  if (!l.view && !l.prov && !l.task) return false;
   if (l.view && VIEWS.includes(l.view)) view = l.view;
   const pi = PROVS.findIndex(p => p.letter === l.prov);
   if (pi >= 0) curProv = pi;
   const ti = ALL.findIndex(t => t.key === l.task);
   if (ti >= 0) curIdx = ti; else if (pi >= 0) curIdx = ALL.findIndex(t => t.prov === PROVS[pi].letter);
+  if (ti >= 0 && l.open) shown[l.task] = true;
+  return true;
+}
+function continueLast() {
   showContinue = false; render();
   const c = document.getElementById('task-card') || document.getElementById('views');
   if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function continueLabel() {
+  if (view === 'fraga' && ALL[curIdx]) return 'Prov ' + ALL[curIdx].prov + ', uppgift ' + ALL[curIdx].num;
+  return (VIEW_LABELS[view] || view) + (PROVS[curProv] ? ', prov ' + PROVS[curProv].letter : '');
 }
 function showProvFacit(i) {
   flushTyping();
   provFacit[PROVS[i].letter] = true;
   PROVS[i].tasks.forEach(t => { if (!rec(t.key).flipped) setRec(t.key, { flipped: true }); });
-  syncHub(); render();
+  saveLast(); syncHub(); render();
 }
 
 function copyText() {
@@ -484,7 +507,7 @@ function judgeButtons(t) {
   if (statusOf(t.key) === 'known') {
     return '<div class="known-row"><span>✓ Du har markerat att du kan den här</span><button class="linkbtn" onclick="judge(\'' + t.key + '\', false)">Ångra – öva igen</button></div>';
   }
-  return '<div class="judge ui"><button class="b-again" onclick="judge(\'' + t.key + '\', false)">↻ Öva igen</button><button class="b-know" onclick="judge(\'' + t.key + '\', true)">✓ Kan det</button></div>';
+  return '<div class="judge ui"><button class="b-again" onclick="judge(\'' + t.key + '\', false, true)">↻ Öva igen</button><button class="b-know" onclick="judge(\'' + t.key + '\', true, true)">✓ Kan det</button></div>';
 }
 function head(t) {
   const s = statusOf(t.key);
@@ -550,7 +573,7 @@ function render() {
   const sel = focusId ? [act.selectionStart, act.selectionEnd] : null;
 
   let h = '<div id="overview"></div>';
-  if (showContinue) h += '<button class="continue ui" onclick="continueLast()">▶ Fortsätt där du slutade</button>';
+  if (showContinue) h += '<button class="continue ui" onclick="continueLast()">▶ Fortsätt där du slutade – ' + esc(continueLabel()) + '</button>';
   h += '<div class="views ui" id="views" role="tablist">' + VIEWS.map(v =>
     '<button class="' + (v === view ? 'on' : '') + '" role="tab" aria-selected="' + (v === view) + '" onclick="setView(\'' + v + '\')">' + (VIEW_LABELS[v] || v) + '</button>').join('') + '</div>';
   if (view === 'fraga') h += renderFraga();
@@ -572,8 +595,7 @@ fetch(SOURCE_FILE, { cache: 'no-cache' })
     PROVS = parseSource(md);
     ALL = PROVS.flatMap(p => p.tasks);
     if (!ALL.length) throw new Error('inga uppgifter');
-    const l = store.last;
-    showContinue = !!(l && (l.task || l.prov) && ALL.length);
+    showContinue = restoreLast();
     render();
   })
   .catch(err => {
