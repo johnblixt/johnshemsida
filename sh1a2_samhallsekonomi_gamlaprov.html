@@ -151,6 +151,7 @@
     <h1>📝 Gamla prov</h1>
     <p class="lead">Samhällsekonomi. Skriv ditt eget svar, vänd och jämför med facit på E-, C- och A-nivå.</p>
     <div class="rule"></div>
+    <div id="gp-print"></div>
   </header>
 
   <div id="app"><p class="ui" style="text-align:center;color:#64748b">Laddar proven …</p></div>
@@ -228,7 +229,7 @@ function blocks(lines) {
 function plain(lines) {
   return lines.join('\n').replace(/==/g, '').replace(/\*\*/g, '').replace(/\n{3,}/g, '\n\n').trim();
 }
-const FIELD_MAP = { 'Svar E': 'E', 'Svar C': 'C', 'Svar A': 'A', 'Skillnad C': 'diffC', 'Skillnad A': 'diffA', 'Bedömning': 'assess' };
+const FIELD_MAP = { 'Svar E': 'E', 'Svar C': 'C', 'Svar A': 'A', 'Skillnad C': 'diffC', 'Skillnad A': 'diffA', 'Bedömning': 'assess', 'Lagtext': 'laws' }; // Lagtext visas aldrig som rad
 
 function parseSource(md) {
   // Källrader (<!-- … -->) visas aldrig för eleven
@@ -603,6 +604,8 @@ fetch(SOURCE_FILE, { cache: 'no-cache' })
     document.getElementById('app').innerHTML = '<div class="err ui">Proven kunde inte laddas. Ladda om sidan. Öppnar du filen direkt från datorn behöver den visas via en webbserver (till exempel den publicerade sidan).</div>';
   });
 </script>
+<script src="gamlaprov-print.js"></script>
+<script>GamlaProvPrint.init({ mount: '#gp-print', source: SOURCE_FILE });</script>
     <script src="feedback-widget.js" defer></script>
     <script data-goatcounter="https://johnblixt.goatcounter.com/count"
             async src="//gc.zgo.at/count.js"></script>

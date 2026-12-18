@@ -82,6 +82,8 @@ Maja är i en elektronikbutik. Hon tar ett par hörlurar som kostar 1 200 kronor
 
 Använd den juridiska metoden. Har Maja begått ett brott, och i så fall vilket? Skriv ett sammanhängande svar.
 
+**Lagtext:** Brottsbalken
+
 **Svar E:** Frågan är om Maja har begått stöld. Stöld står i 8 kap. 1 § brottsbalken. Maja tog hörlurarna utan lov. De tillhörde butiken, och hon ville behålla dem. Butiken förlorade 1 200 kronor. Alla rekvisit är uppfyllda, så Maja har begått stöld.
 
 **Svar C:** Frågan är om Maja har begått stöld ==och i så fall av vilken grad==. Stöld står i 8 kap. 1 § brottsbalken. ==Där finns fem rekvisit. Det första är olovligen: Maja fick inte lov att ta hörlurarna. Det andra är att hon tager något: hon stoppade dem i väskan och gick ut. Det tredje är vad annan tillhör: hörlurarna tillhörde butiken. Det fjärde är uppsåt att tillägna sig: hon tänkte behålla dem. Det femte är skada: butiken förlorade 1 200 kronor. Alla fem rekvisit är uppfyllda. Om brottet är ringa avgörs enligt 8 kap. 2 § av värdet och övriga omständigheter. Enligt Högsta domstolen är gränsen för ringa stöld i dag 1 500 kronor. Hörlurarna kostade 1 200 kronor, och inget annat i fallet gör brottet allvarligare.== Maja har därför begått ringa stöld. ==Om hörlurarna hade kostat 2 000 kronor, eller om hon hade använt en väska som stoppar butikslarmet, hade det kunnat bli stöld av normalgraden.==
@@ -98,6 +100,8 @@ Använd den juridiska metoden. Har Maja begått ett brott, och i så fall vilket
 Norrviks kommun har lång kö till kulturskolan. Kommunfullmäktige beslutar att bara barn vars familjer har bott i kommunen i minst fem år får plats.
 
 Använd den juridiska metoden. Är beslutet tillåtet? Värdera kommunens argument och din slutsats.
+
+**Lagtext:** Kommunallagen, Regeringsformen
 
 **Svar E:** Frågan är om kommunen får ge kulturskoleplatser bara till familjer som har bott i kommunen i fem år. Enligt kommunallagen 2 kap. 3 § ska kommunen behandla alla invånare lika. Familjer som nyss har flyttat dit behandlas sämre. Därför är beslutet inte tillåtet.
 
@@ -198,6 +202,8 @@ Leo och Sam bråkar utanför en fest. Leo blir arg och knuffar Sam hårt i brös
 
 Använd den juridiska metoden. Har Leo begått ett brott, och i så fall vilket?
 
+**Lagtext:** Brottsbalken
+
 **Svar E:** Frågan är om Leo har begått misshandel. Misshandel står i 3 kap. 5 § brottsbalken. Leo knuffade Sam med flit, och Sam fick ett sår som måste sys. Därför har Leo begått misshandel.
 
 **Svar C:** Frågan är om Leo har begått misshandel ==och i så fall av vilken grad==. Misshandel står i 3 kap. 5 § brottsbalken. ==Rekvisiten är att man tillfogar en annan person kroppsskada, sjukdom eller smärta, eller försätter någon i vanmakt. Det räcker att ett av alternativen är uppfyllt. Sam fick ett jack som måste sys, alltså en kroppsskada, och knuffen och fallet orsakade smärta. Brottet kräver också uppsåt (1 kap. 2 §).== Leo knuffade Sam med flit, ==och den som knuffar någon hårt förstår att det kan göra ont. Uppsåtet är därför uppfyllt. Skadan är inte så liten att brottet är ringa, men inte heller så allvarlig eller livsfarlig att det är grov misshandel enligt 3 kap. 6 §==. Därför har Leo begått misshandel ==av normalgraden. Om Leo i stället hade snubblat och råkat falla på Sam hade uppsåt saknats. Då hade det i stället kunnat bli vållande till kroppsskada (3 kap. 8 §), om han hade varit oaktsam och skadan inte var ringa==.
@@ -213,6 +219,8 @@ Använd den juridiska metoden. Har Leo begått ett brott, och i så fall vilket?
 Ett parti i riksdagen föreslår en lag som förbjuder alla demonstrationer mot regeringens politik utanför riksdagshuset. Partiet säger att demonstrationerna stör riksdagens arbete.
 
 Använd den juridiska metoden. Är lagen förenlig med regeringsformen? Värdera partiets argument.
+
+**Lagtext:** Regeringsformen
 
 **Svar E:** Frågan är om lagen strider mot regeringsformen. I regeringsformens andra kapitel står det att alla har demonstrationsfrihet. Lagen förbjuder demonstrationer mot regeringen, och därför strider den mot regeringsformen.
 
@@ -309,6 +317,8 @@ Polisen gör en husrannsakan hos Ella och hittar 3 gram cannabis som hon säger 
 
 Använd den juridiska metoden. Vilka brott har Ella och Viktor begått, och av vilken grad?
 
+**Lagtext:** Narkotikastrafflagen, Brottsbalken
+
 **Svar E:** Frågan är om Ella och Viktor har begått narkotikabrott. Narkotikabrott står i narkotikastrafflagen. Ella hade lite cannabis för eget bruk, så hon har begått ringa narkotikabrott. Viktor hade mycket cannabis och sålde det, så han har begått grovt narkotikabrott.
 
 **Svar C:** Frågan är om Ella och Viktor har begått narkotikabrott ==och i så fall av vilken grad==. Narkotikabrott står i narkotikastrafflagen. ==Rekvisiten i 1 § är att man olovligen har befattning med narkotika, till exempel innehar den, och uppsåt krävs (BrB 1 kap. 2 §). Cannabis räknas som narkotika. Båda har cannabis utan tillstånd och vet vad det är, så rekvisiten är uppfyllda för båda.== Ella hade lite cannabis för eget bruk, ==och med hänsyn till art, mängd och övriga omständigheter är brottet ringa (2 §). Normalstraffet är böter==. Viktor hade mycket cannabis och sålde det. ==Försäljning blir aldrig ringa, och enligt 3 § ska det särskilt beaktas om brottet varit ett led i en verksamhet i större omfattning eller yrkesmässigt och om det gällt en särskilt stor mängd. Viktor har sålt till många under ett år, med påsar, våg och kundlistor, och 4 kilo är en mycket stor mängd==. Därför har han begått grovt narkotikabrott, ==som ger fängelse i lägst två år==.
@@ -324,6 +334,8 @@ Använd den juridiska metoden. Vilka brott har Ella och Viktor begått, och av v
 Sundby kommun öppnar en fritidsgård som på kvällarna bara får besökas av pojkar. Kommunen säger att pojkar i området riskerar att rekryteras till kriminella gäng och att verksamheten därför behövs just för dem.
 
 Använd den juridiska metoden. Är beslutet tillåtet? Värdera kommunens argument.
+
+**Lagtext:** Kommunallagen, Diskrimineringslagen, Regeringsformen
 
 **Svar E:** Frågan är om kommunen får stänga ute flickor från fritidsgården på kvällarna. Enligt kommunallagen ska kommunen behandla alla lika, och enligt diskrimineringslagen får man inte diskriminera på grund av kön. Flickor behandlas sämre. Därför är beslutet inte tillåtet.
 

@@ -200,6 +200,7 @@
     <h1>📝 Gamla prov</h1>
     <p class="lead">Konstitutionell rätt, rättsfilosofi och juridisk metod. Skriv ditt eget svar, vänd och jämför med facit på E-, C- och A-nivå.</p>
     <div class="rule"></div>
+    <div id="gp-print"></div>
   </header>
 
   <div id="app"><p class="ui" style="text-align:center;color:#64748b">Laddar proven …</p></div>
@@ -280,7 +281,7 @@ function blocks(lines) {
 function plain(lines) {
   return lines.join('\n').replace(/==/g, '').replace(/\*\*/g, '').replace(/\n{3,}/g, '\n\n').trim();
 }
-const FIELD_MAP = { 'Svar E': 'E', 'Svar C': 'C', 'Svar A': 'A', 'Skillnad C': 'diffC', 'Skillnad A': 'diffA', 'Bedömning': 'assess' };
+const FIELD_MAP = { 'Svar E': 'E', 'Svar C': 'C', 'Svar A': 'A', 'Skillnad C': 'diffC', 'Skillnad A': 'diffA', 'Bedömning': 'assess', 'Lagtext': 'laws' }; // Lagtext visas aldrig som rad
 
 function parseSource(md) {
   // Källrader (<!-- … -->) visas aldrig för eleven
@@ -316,6 +317,10 @@ function parseSource(md) {
     t.diff = { C: t.f.diffC ? blocks(t.f.diffC) : '', A: t.f.diffA ? blocks(t.f.diffA) : '' };
     t.assess = t.f.assess ? blocks(t.f.assess) : '';
     t.ansLevels = ['E', 'C', 'A'].filter(lv => t.ans[lv]);
+    // **Lagtext:** Narkotikastrafflagen, Brottsbalken → ['NSL', 'BrB']
+    const ids = (t.f.laws || []).join(' ').split(/[,;]/).map(s => s.trim()).filter(Boolean)
+      .map(n => (LAW_DEFS.find(d => d.words.test(n)) || {}).id).filter(Boolean);
+    if (ids.length) TASK_LAWS[t.key] = ids;
   }
   return provs.filter(p => p.tasks.length);
 }
@@ -497,7 +502,7 @@ const LAW_DEFS = [   // kort id, namn i lagtexten, ord som pekar ut lagen i faci
   { id: 'NSL', match: /^Narkotikastrafflagen/,  words: /\bNSL\b|[Nn]arkotikastrafflag/ },
   { id: 'DL',  match: /^Diskrimineringslagen/,  words: /\bDL\b|[Dd]iskrimineringslag/ }
 ];
-const TASK_LAWS = { A5: ['BrB'], A6: ['KL', 'RF'], B5: ['BrB'], B6: ['RF'], C5: ['NSL', 'BrB'], C6: ['KL', 'DL', 'RF'] };
+let TASK_LAWS = {};          // uppgiftens lagar, från raden **Lagtext:** i källfilen, t.ex. { C5: ['NSL', 'BrB'] }
 let LAWS = [];               // [{ id, name, chapters:[{ title, anchor, items:[{type,...}] }] }]
 let LAW_INDEX = {};          // 'RF|2|21' → paragrafens element-id
 let lawError = false;
@@ -859,6 +864,8 @@ fetch(SOURCE_FILE, { cache: 'no-cache' })
     document.getElementById('app').innerHTML = '<div class="err ui">Proven kunde inte laddas. Ladda om sidan. Öppnar du filen direkt från datorn behöver den visas via en webbserver (till exempel den publicerade sidan).</div>';
   });
 </script>
+<script src="gamlaprov-print.js"></script>
+<script>GamlaProvPrint.init({ mount: '#gp-print', source: SOURCE_FILE, lawFile: LAW_FILE });</script>
     <script src="feedback-widget.js" defer></script>
     <script data-goatcounter="https://johnblixt.goatcounter.com/count"
             async src="//gc.zgo.at/count.js"></script>
