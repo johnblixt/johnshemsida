@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fff7f2">
+<title>Träningsschema 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root {
+    --cream: #fff7f2;
+    --ink: #3f2d46;
+    --ink-soft: #6a5672;
+    --pink: #ffd6e5;
+    --pink-strong: #f7a8c4;
+    --pink-deep: #b8336a;
+    --lav: #e6dcff;
+    --lav-strong: #c3b1f5;
+    --lav-deep: #5b45a8;
+    --mint: #d2f4e6;
+    --mint-strong: #9fe3c7;
+    --mint-deep: #1f6f52;
+    --peach: #ffe2cc;
+    --peach-strong: #ffc49e;
+    --peach-deep: #9a4a16;
+  }
+  html, body { margin: 0; padding: 0; background: var(--cream); overflow-x: hidden; }
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .font-fredoka { font-family: 'Fredoka', 'Nunito', sans-serif; }
+  .pillow { box-shadow: 0 6px 0 rgba(63,45,70,0.06), 0 10px 24px rgba(184,51,106,0.10); }
+  .pillow-soft { box-shadow: 0 3px 0 rgba(63,45,70,0.05), 0 6px 14px rgba(91,69,168,0.08); }
+  .tap { min-width: 48px; min-height: 48px; touch-action: manipulation; }
+  .num { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.1; }
+  input.logf {
+    font-size: 20px; font-family: 'Fredoka', sans-serif; font-weight: 600;
+    min-height: 52px; width: 100%; box-sizing: border-box;
+    border: 2px solid var(--lav-strong); border-radius: 18px; padding: 8px 12px;
+    background: #fff; color: var(--ink);
+  }
+  input.logf:focus { outline: 3px solid var(--pink-strong); outline-offset: 1px; border-color: var(--pink-deep); }
+  button:focus-visible, summary:focus-visible { outline: 3px solid var(--lav-deep); outline-offset: 2px; }
+  .done-card { opacity: 0.62; }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  .safe-bottom { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+
+  /* Animationer */
+  @keyframes fall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(320deg); opacity: 0.9; }
+  }
+  .confetti { position: fixed; top: 0; font-size: 22px; pointer-events: none; animation: fall linear forwards; z-index: 60; }
+  @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  .pop { animation: pop 0.35s ease-out; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .bob { animation: bob 2.4s ease-in-out infinite; }
+  @keyframes zzz { 0% { opacity: 0; transform: translate(0,0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(6px,-10px); } }
+  .zzz { animation: zzz 2.2s ease-in-out infinite; }
+  .zzz2 { animation-delay: 0.9s; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+/** @jsxRuntime classic */
+const { useState, useEffect, useMemo, useRef } = React;
+
+/* ---------- Lagring (alltid i try/catch) ---------- */
+const KEY = 'bexTraning.v1';
+function load(name, fallback) {
+  try {
+    const raw = localStorage.getItem(KEY + '.' + name);
+    return raw == null ? fallback : JSON.parse(raw);
+  } catch (e) { return fallback; }
+}
+function save(name, value) {
+  try { localStorage.setItem(KEY + '.' + name, JSON.stringify(value)); } catch (e) { /* privat läge e.d. */ }
+}
+
+/* ---------- Hjälpare ---------- */
+const fmt = (n) => String(n).replace('.', ',');
+const parseNum = (s) => {
+  if (s == null) return NaN;
+  const n = parseFloat(String(s).replace(',', '.').replace(/[^0-9.]/g, ''));
+  return isNaN(n) ? NaN : n;
+};
+const round25 = (x) => Math.round(x / 2.5) * 2.5;
+const lightOf = (kg) => round25(kg * 0.875); // V19-vikt minus ca 10–15 %
+const prefersReduced = () => {
+  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+};
+
+/* ---------- Schemat ---------- */
+const GOALS = [
+  { id: 'squat', name: 'Knäböj', kg: 70, reps: 5, color: 'pink' },
+  { id: 'ht', name: 'Hip thrust', kg: 110, reps: 6, color: 'lav' },
+  { id: 'rdl', name: 'RDL', kg: 82.5, reps: 6, color: 'mint' },
+  { id: 'bss', name: 'BSS', kg: 30, reps: 8, color: 'peach' },
+];
+
+function weekType(w) {
+  if (w === 5 || w === 12) return 'deload';
+  if (w === 20) return 'test';
+  return 'normal';
+}
+
+// Block efter knäböjens upplägg
+const BLOCKS = [
+  { from: 1, to: 4, name: 'Block 1' },
+  { from: 6, to: 8, name: 'Block 2' },
+  { from: 9, to: 11, name: 'Block 3' },
+  { from: 13, to: 15, name: 'Block 4' },
+  { from: 16, to: 19, name: 'Block 5' },
+];
+function blockInfo(w) {
+  const b = BLOCKS.find((x) => w >= x.from && w <= x.to);
+  if (!b) return null;
+  const idx = w - b.from + 1, len = b.to - b.from + 1;
+  let rir = 'ca 2 reps kvar';
+  if (idx === 1) rir = '3–4 reps kvar i tanken';
+  else if (idx === len) rir = 'ca 1 rep kvar i tanken';
+  return { name: b.name, idx, len, rir };
+}
+
+function squat(w) {
+  if (w <= 4) return { sets: 3, reps: '12', kg: [42.5, 45, 47.5, 50][w - 1] };
+  if (w === 5) return { sets: 2, reps: '8', kg: 40, note: 'Deload' };
+  if (w <= 8) return { sets: 3, reps: '10', kg: [50, 52.5, 55][w - 6] };
+  if (w <= 11) return { sets: 3, reps: '8', kg: [52.5, 55, 57.5][w - 9] };
+  if (w === 12) return { sets: 2, reps: '5', kg: 45, note: 'Deload' };
+  if (w <= 15) return { sets: 4, reps: '6', kg: [57.5, 60, 62.5][w - 13] };
+  if (w <= 19) return { sets: 4, reps: '4', kg: [60, 62.5, 65, 67.5][w - 16] };
+  return { sets: 1, reps: '5', kg: 70, note: 'TEST – värm upp, sen 70 × 5. Dålig dag? Så många reps som möjligt på 65 i stället.' };
+}
+function hipThrust(w) {
+  if (w <= 4) return { sets: 3, reps: '12', kg: [75, 77.5, 80, 82.5][w - 1] };
+  if (w === 5) return { sets: 2, reps: '10', kg: 60, note: 'Deload' };
+  if (w <= 8) return { sets: 3, reps: '10', kg: [85, 87.5, 90][w - 6] };
+  if (w <= 11) return { sets: 3, reps: '8', kg: [90, 92.5, 95][w - 9] };
+  if (w === 12) return { sets: 2, reps: '6', kg: 70, note: 'Deload' };
+  if (w <= 19) return { sets: 3, reps: '6', kg: [97.5, 100, 102.5, 105, 105, 107.5, 110][w - 13] };
+  return { sets: 2, reps: '5', kg: lightOf(110), approx: true, note: 'Lätt – testvecka' };
+}
+function rdl(w) {
+  if (w <= 4) return { sets: 3, reps: '10', kg: [57.5, 60, 62.5, 65][w - 1] };
+  if (w === 5) return { sets: 2, reps: '8', kg: 50, note: 'Deload' };
+  if (w <= 11) return { sets: 3, reps: '8', kg: [65, 67.5, 70, 70, 72.5, 75][w - 6] };
+  if (w === 12) return { sets: 2, reps: '6', kg: 55, note: 'Deload' };
+  if (w <= 19) return { sets: 3, reps: '6', kg: [72.5, 75, 77.5, 77.5, 80, 80, 82.5][w - 13] };
+  return { sets: 2, reps: '5', kg: lightOf(82.5), approx: true, note: 'Lätt – testvecka' };
+}
+function bss(w) {
+  const rule = 'Per ben, en hantel. Höj 2,5 kg när alla set når toppen av repsintervallet.';
+  if (w <= 4) return { sets: 3, reps: '10–12', kgText: '20', note: rule };
+  if (w === 5 || w === 12) return { sets: '1–2', reps: w === 5 ? '10–12' : '8–10', kgText: 'lätt', note: 'Deload – halva antalet set, lätt vikt.' };
+  if (w <= 11) return { sets: 3, reps: '8–10', kgText: '22,5 → 25', note: rule };
+  if (w <= 19) return { sets: 3, reps: '6–8', kgText: '25 → 30', note: rule };
+  return { sets: 2, reps: '5', kgText: 'ca 25', note: 'Lätt – testvecka' };
+}
+function pauseSquat(w) {
+  const note = '2 sek stopp i botten. Lätt teknikträning, minst 3 reps kvar.';
+  if (w === 5 || w === 12) return { sets: '1–2', reps: '5', kgText: 'lätt', note: 'Deload – halva antalet set, lätt vikt.' };
+  if (w <= 11) return { sets: 3, reps: '5', kg: 40, note };
+  if (w <= 19) return { sets: 3, reps: '5', kg: 45, note };
+  return { sets: 2, reps: '5', kg: lightOf(45), approx: true, note: 'Lätt – testvecka' };
+}
+
+function plan(w) {
+  return {
+    type: weekType(w),
+    squat: squat(w),
+    ht: hipThrust(w),
+    rdl: rdl(w),
+    bss: bss(w),
+    pause: pauseSquat(w),
+    upper: w % 2 === 1 ? 'A' : 'B',
+    glute: w % 2 === 1 ? 'Glute kickbacks' : 'Glute step ups',
+  };
+}
+window.bexPlan = plan; // för test
+
+function kgLabel(p) {
+  if (p.kgText) return p.kgText === 'lätt' ? 'lätt vikt' : p.kgText + ' kg';
+  return (p.approx ? 'ca ' : '') + fmt(p.kg) + ' kg';
+}
+
+function exercisesFor(pass, w) {
+  const p = plan(w);
+  const t = p.type;
+  const acc = (txt) => t === 'deload' ? 'Halva antalet set, lätt' : t === 'test' ? 'Lätt, valfritt' : txt;
+  if (pass === 'A') {
+    return [
+      { id: 'squat', name: 'Knäböj', main: p.squat, lift: 'squat' },
+      { id: 'bss', name: 'Bulgarian split squats', main: p.bss, lift: 'bss' },
+      { id: 'abd', name: 'Hip abductor machine', rx: acc('3 × 12–15') },
+      { id: 'legext', name: 'Benspark', rx: acc('2–3 × 12–15'), optional: true },
+    ];
+  }
+  if (pass === 'C') {
+    return [
+      { id: 'pause', name: 'Paus-knäböj', main: p.pause, lift: 'pause' },
+      { id: 'ht', name: 'Hip thrust', main: p.ht, lift: 'ht' },
+      { id: 'rdl', name: 'RDL / raka marklyft', main: p.rdl, lift: 'rdl' },
+      { id: 'curl', name: 'Liggande/sittande lårcurl', rx: acc('3 × 10–12') },
+      { id: 'glute', name: p.glute, rx: acc('2–3 × 12'), sub: 'Växlar varje vecka: udda = kickbacks, jämn = step ups' },
+      { id: 'backext', name: 'Rygglyft', rx: acc('2 × 12–15'), optional: true },
+    ];
+  }
+  // Pass B – Överkropp
+  if (p.upper === 'A') {
+    return [
+      { id: 'chins', name: 'Chins, omvänt grepp', rx: acc('Med vikt varannan gång') },
+      { id: 'press', name: 'Axelpress hantlar / militärpress', rx: acc('Välj repsintervall') },
+      { id: 'lat', name: 'Latsdrag', rx: acc('Välj repsintervall') },
+      { id: 'row', name: 'Kabelrodd / pendulumrodd', rx: acc('Välj repsintervall') },
+      { id: 'ss', name: 'Superset: overhead triceps + hammercurls', rx: acc('Välj repsintervall') },
+      { id: 'push', name: 'Armhävningar', rx: acc('3 × max') },
+    ];
+  }
+  return [
+    { id: 'chins', name: 'Chins', rx: acc('Välj repsintervall') },
+    { id: 'row', name: 'Valfri rodd (kabel/pendulum)', rx: acc('Välj repsintervall') },
+    { id: 'push', name: 'Armhävningar', rx: acc('3 × max') },
+    { id: 'face', name: 'Face pulls', rx: acc('3 × 12') },
+    { id: 'dbcurl', name: 'Liggande hantelcurl', rx: acc('Välj repsintervall') },
+    { id: 'pushdown', name: 'Tricepspushdown i kabel', rx: acc('Välj repsintervall') },
+  ];
+}
+
+/* ---------- Maskot: rund mochi med hantel ---------- */
+function Mochi({ mood = 'happy', size = 64 }) {
+  const ink = '#3f2d46';
+  const cheer = mood === 'cheer';
+  const sleep = mood === 'sleep';
+  const det = mood === 'determined';
+  return (
+    <svg width={size} height={size} viewBox="0 0 120 120" role="img"
+      aria-label={sleep ? 'Mochi sover' : cheer ? 'Mochi jublar' : det ? 'Mochi är bestämd' : 'Mochi är glad'}
+      className={sleep ? '' : 'bob'}>
+      {/* skugga */}
+      <ellipse cx="58" cy="108" rx="34" ry="6" fill="#f3d9e4" />
+      {/* hantel */}
+      <g transform={cheer ? 'rotate(-55 92 70)' : sleep ? 'translate(4 22) rotate(8 92 70)' : ''}>
+        <rect x="80" y="66" width="30" height="6" rx="3" fill="#a99bc9" />
+        <rect x="76" y="58" width="9" height="22" rx="3.5" fill="#7c6bb8" />
+        <rect x="105" y="58" width="9" height="22" rx="3.5" fill="#7c6bb8" />
+      </g>
+      {/* kropp */}
+      <path d="M58 26 C88 26 100 52 100 76 C100 98 82 106 58 106 C34 106 16 98 16 76 C16 52 28 26 58 26 Z"
+        fill="#fffaf7" stroke="#f2bfd3" strokeWidth="3" />
+      {/* liten glans */}
+      <ellipse cx="38" cy="48" rx="7" ry="4" fill="#ffffff" opacity="0.9" transform="rotate(-25 38 48)" />
+      {/* pannband */}
+      {det && (
+        <g>
+          <path d="M22 56 C40 46 76 46 96 56 L95 65 C76 56 40 56 23 65 Z" fill="#f06b9c" />
+          <path d="M95 58 L108 52 L104 62 Z" fill="#f06b9c" />
+          <path d="M95 60 L109 66 L101 70 Z" fill="#e2507f" />
+          <circle cx="58" cy="54" r="3" fill="#fff" />
+        </g>
+      )}
+      {/* kinder */}
+      <ellipse cx="34" cy="84" rx="8" ry="5" fill="#ffb3c9" opacity="0.85" />
+      <ellipse cx="82" cy="84" rx="8" ry="5" fill="#ffb3c9" opacity="0.85" />
+      {/* ögon */}
+      {sleep ? (
+        <g stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round">
+          <path d="M38 75 Q44 80 50 75" />
+          <path d="M66 75 Q72 80 78 75" />
+        </g>
+      ) : cheer ? (
+        <g stroke={ink} strokeWidth="3.5" fill="none" strokeLinecap="round">
+          <path d="M37 77 Q44 68 51 77" />
+          <path d="M65 77 Q72 68 79 77" />
+        </g>
+      ) : (
+        <g>
+          {det && (
+            <g stroke={ink} strokeWidth="3" strokeLinecap="round">
+              <path d="M37 66 L50 70" />
+              <path d="M79 66 L66 70" />
+            </g>
+          )}
+          <ellipse cx="44" cy="76" rx="5" ry="6" fill={ink} />
+          <ellipse cx="72" cy="76" rx="5" ry="6" fill={ink} />
+          <circle cx="46" cy="74" r="1.8" fill="#fff" />
+          <circle cx="74" cy="74" r="1.8" fill="#fff" />
+        </g>
+      )}
+      {/* mun */}
+      {sleep ? (
+        <ellipse cx="58" cy="88" rx="3" ry="2.5" fill="#d9718f" />
+      ) : cheer ? (
+        <path d="M50 85 Q58 97 66 85 Z" fill="#e2507f" stroke={ink} strokeWidth="2.5" strokeLinejoin="round" />
+      ) : det ? (
+        <path d="M52 89 L64 89" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+      ) : (
+        <path d="M52 86 Q58 92 64 86" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />
+      )}
+      {/* lilla arm som håller hanteln */}
+      {!cheer && !sleep && <ellipse cx="94" cy="72" rx="6" ry="5" fill="#fffaf7" stroke="#f2bfd3" strokeWidth="2.5" />}
+      {cheer && (
+        <g>
+          <ellipse cx="96" cy="52" rx="6" ry="5" fill="#fffaf7" stroke="#f2bfd3" strokeWidth="2.5" />
+          <ellipse cx="18" cy="56" rx="6" ry="5" fill="#fffaf7" stroke="#f2bfd3" strokeWidth="2.5" />
+          <text x="6" y="30" fontSize="16">✨</text>
+        </g>
+      )}
+      {sleep && (
+        <g fill="#5b45a8" fontFamily="Fredoka, sans-serif" fontWeight="700">
+          <text x="80" y="36" fontSize="26" className="zzz">z</text>
+          <text x="98" y="20" fontSize="20" className="zzz zzz2">z</text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/* ---------- Konfetti ---------- */
+function Celebration({ show }) {
+  const pieces = useMemo(() => {
+    const icons = ['💖', '⭐', '✨', '🌸', '💗', '🌟'];
+    return Array.from({ length: 28 }, (_, i) => ({
+      left: Math.random() * 96,
+      delay: Math.random() * 0.6,
+      dur: 1.4 + Math.random() * 0.9,
+      icon: icons[i % icons.length],
+    }));
+  }, [show]);
+  if (!show) return null;
+  const reduced = prefersReduced();
+  return (
+    <div aria-live="polite">
+      {!reduced && pieces.map((p, i) => (
+        <span key={i} className="confetti" style={{ left: p.left + 'vw', animationDuration: p.dur + 's', animationDelay: p.delay + 's' }}>{p.icon}</span>
+      ))}
+      <div className="fixed inset-0 flex items-center justify-center pointer-events-none" style={{ zIndex: 61 }}>
+        <div className="pop font-fredoka rounded-3xl px-7 py-5 pillow text-center"
+          style={{ background: '#fff', border: '3px solid var(--pink-strong)', color: 'var(--pink-deep)', fontSize: 30, fontWeight: 700 }}>
+          Pass klart! ✨
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Komponenter ---------- */
+const colorMap = {
+  pink: { bg: 'var(--pink)', strong: 'var(--pink-strong)', deep: 'var(--pink-deep)' },
+  lav: { bg: 'var(--lav)', strong: 'var(--lav-strong)', deep: 'var(--lav-deep)' },
+  mint: { bg: 'var(--mint)', strong: 'var(--mint-strong)', deep: 'var(--mint-deep)' },
+  peach: { bg: 'var(--peach)', strong: 'var(--peach-strong)', deep: 'var(--peach-deep)' },
+};
+
+function GoalSticker({ goal, last }) {
+  const c = colorMap[goal.color];
+  const pct = last ? Math.max(0, Math.min(100, Math.round((last.kg / goal.kg) * 100))) : 0;
+  return (
+    <div className="rounded-3xl p-3 pillow-soft" style={{ background: c.bg, border: '2px dashed ' + c.strong, minWidth: 0 }}>
+      <div className="font-fredoka" style={{ fontSize: 17, fontWeight: 600, color: c.deep }}>{goal.name}</div>
+      <div className="font-fredoka" style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.15 }}>
+        {fmt(goal.kg)}<span style={{ fontSize: 17 }}> × {goal.reps}</span>
+      </div>
+      <div className="mt-2 rounded-full overflow-hidden" style={{ height: 12, background: '#ffffffcc' }}
+        role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={'Mot målet i ' + goal.name}>
+        <div className="h-full rounded-full" style={{ width: pct + '%', background: c.deep, transition: 'width .4s' }} />
+      </div>
+      <div style={{ fontSize: 17, color: 'var(--ink-soft)', marginTop: 4 }}>
+        {last ? `Senast ${fmt(last.kg)} kg (V${last.w}) · ${pct} %` : 'Inget loggat än'}
+      </div>
+    </div>
+  );
+}
+
+function CheckButton({ done, onClick, label }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={done} aria-label={(done ? 'Avbockad: ' : 'Bocka av: ') + label}
+      className="tap rounded-2xl flex items-center justify-center shrink-0"
+      style={{
+        width: 52, height: 52,
+        background: done ? 'var(--pink-strong)' : '#fff',
+        border: '3px solid ' + (done ? 'var(--pink-deep)' : 'var(--lav-strong)'),
+        fontSize: 26,
+      }}>
+      {done ? '⭐' : ''}
+    </button>
+  );
+}
+
+function ExerciseCard({ ex, idx, done, onToggle, log, onLog, week }) {
+  const m = ex.main;
+  return (
+    <div className={'rounded-3xl p-4 pillow ' + (done ? 'done-card' : '')}
+      style={{ background: '#fff', border: '2px solid ' + (m ? 'var(--pink)' : 'var(--lav)') }}>
+      <div className="flex items-start gap-3">
+        <div className="flex-1" style={{ minWidth: 0 }}>
+          <div className="font-fredoka" style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.25, overflowWrap: 'anywhere' }}>
+            <span style={{ color: 'var(--ink-soft)' }}>{idx}. </span>{ex.name}
+            {ex.optional && <span style={{ fontSize: 17, color: 'var(--ink-soft)', fontWeight: 500 }}> (valfri)</span>}
+            {done && <span aria-hidden="true"> ⭐</span>}
+          </div>
+          {m ? (
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+              <span className="num">{m.sets} × {m.reps}</span>
+              <span className="num" style={{ color: 'var(--pink-deep)' }}>@ {kgLabel(m)}</span>
+            </div>
+          ) : (
+            <div className="mt-1 font-fredoka" style={{ fontSize: 22, fontWeight: 700 }}>{ex.rx}</div>
+          )}
+          {m && m.note && m.note !== 'Deload' && (
+            <div style={{ fontSize: 17, color: 'var(--ink-soft)', marginTop: 4 }}>{m.note}</div>
+          )}
+          {ex.sub && <div style={{ fontSize: 17, color: 'var(--ink-soft)', marginTop: 4 }}>{ex.sub}</div>}
+        </div>
+        <CheckButton done={done} onClick={onToggle} label={ex.name} />
+      </div>
+      {ex.lift && (
+        <div className="mt-3 rounded-2xl p-3" style={{ background: 'var(--cream)' }}>
+          <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--ink-soft)' }}>Logga vecka {week}</div>
+          <div className="grid gap-2 mt-1" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            <label style={{ minWidth: 0 }}>
+              <span style={{ fontSize: 17, color: 'var(--ink-soft)' }}>Vikt (kg)</span>
+              <input className="logf" type="text" inputMode="decimal" placeholder={m.kg ? fmt(m.kg) : 'kg'}
+                value={(log && log.kg) || ''} onChange={(e) => onLog(ex.lift, 'kg', e.target.value)} />
+            </label>
+            <label style={{ minWidth: 0 }}>
+              <span style={{ fontSize: 17, color: 'var(--ink-soft)' }}>Reps</span>
+              <input className="logf" type="text" inputMode="decimal" placeholder="t.ex. 8,8,7"
+                value={(log && log.reps) || ''} onChange={(e) => onLog(ex.lift, 'reps', e.target.value)} />
+            </label>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Rules() {
+  const H = ({ children }) => <h3 className="font-fredoka mt-4 mb-1" style={{ fontSize: 19, fontWeight: 600, color: 'var(--lav-deep)' }}>{children}</h3>;
+  return (
+    <details className="rounded-3xl pillow-soft mt-5" style={{ background: 'var(--lav)' }}>
+      <summary className="tap flex items-center justify-between px-5 py-3 font-fredoka" style={{ fontSize: 20, fontWeight: 600 }}>
+        <span>📖 Regler, deload & test</span><span aria-hidden="true">▾</span>
+      </summary>
+      <div className="px-5 pb-5" style={{ fontSize: 17 }}>
+        <H>Upplägg (3 pass/vecka)</H>
+        <ul className="list-disc pl-5">
+          <li>Pass A – Knä + rumpa</li>
+          <li>Pass B – Överkropp (växla A/B varje vecka)</li>
+          <li>Pass C – Höft + rumpa</li>
+          <li>Ex: mån A, ons B, fre/lör C.</li>
+          <li>Minst 2 dagar mellan benpassen.</li>
+        </ul>
+        <H>Regler</H>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>Reps kvar i tanken (RIR): första veckan i varje block 3–4 kvar, sista veckan ca 1 kvar. Kör inte till failure i knäböj eller RDL.</li>
+          <li>Tungt eller teknikfel: stå kvar på samma vikt nästa vecka.</li>
+          <li>Två missade veckor i rad: dra av 5 kg och bygg upp igen.</li>
+          <li>Känns det lätt: följ planen ändå. Spara krafterna till de tunga blocken.</li>
+          <li>Övriga övningar: välj ett repsintervall. När alla set når toppen, höj vikten.</li>
+          <li>Vila: huvudlyft 2–3 min, övrigt 60–90 sek.</li>
+        </ul>
+        <H>Deload-vecka (V5, V12) 🌙</H>
+        <p>Halva antalet set på allt, lätta vikter. Lätt ska kännas lätt.</p>
+        <H>Uppvärmning knäböj</H>
+        <p>Tom stång × 10 → ca 50 % × 5 → ca 70 % × 3 → ca 85 % × 1 → arbetsset.</p>
+        <H>Testvecka (V20) 💪</H>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>Pass A: värm upp, sen 70 × 5.</li>
+          <li>Dålig dag? Kör så många reps som möjligt på 65 i stället.</li>
+          <li>Vill du testa 10 × 60? Gör det veckan efter, inte samma pass.</li>
+        </ul>
+        <p className="mt-4 rounded-2xl p-3" style={{ background: '#fff' }}>
+          🌸 Sömn och mat avgör mer än schemat. Äter du på underskott går målen inte att nå.
+        </p>
+      </div>
+    </details>
+  );
+}
+
+/* ---------- App ---------- */
+function App() {
+  const [week, setWeek] = useState(() => {
+    const w = parseInt(load('week', 1), 10);
+    return w >= 1 && w <= 20 ? w : 1;
+  });
+  const [tab, setTab] = useState(() => {
+    const t = load('tab', 'A');
+    return ['A', 'B', 'C'].includes(t) ? t : 'A';
+  });
+  const [done, setDone] = useState(() => load('done', {}) || {});
+  const [logs, setLogs] = useState(() => load('logs', {}) || {});
+  const [celebrate, setCelebrate] = useState(false);
+  const timer = useRef(null);
+
+  useEffect(() => save('week', week), [week]);
+  useEffect(() => save('tab', tab), [tab]);
+  useEffect(() => save('done', done), [done]);
+  useEffect(() => save('logs', logs), [logs]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const p = plan(week);
+  const exs = exercisesFor(tab, week);
+  const doneKey = week + '-' + tab;
+  const doneList = done[doneKey] || [];
+  const passComplete = exs.every((e) => doneList.includes(e.id));
+  const bi = blockInfo(week);
+
+  const changeWeek = (d) => {
+    setWeek((w) => Math.min(20, Math.max(1, w + d)));
+    try { window.scrollTo({ top: 0 }); } catch (e) {}
+  };
+
+  const toggle = (id) => {
+    const list = done[doneKey] || [];
+    const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+    setDone({ ...done, [doneKey]: next });
+    const nowComplete = exs.every((e) => next.includes(e.id));
+    if (nowComplete && !passComplete) {
+      setCelebrate(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCelebrate(false), 2000);
+    }
+  };
+
+  const resetWeek = () => {
+    if (!window.confirm('Nollställ avbockningarna för vecka ' + week + '? (Loggade vikter sparas.)')) return;
+    const next = { ...done };
+    ['A', 'B', 'C'].forEach((x) => delete next[week + '-' + x]);
+    setDone(next);
+  };
+
+  const onLog = (lift, field, value) => {
+    const k = week + '-' + lift;
+    setLogs({ ...logs, [k]: { ...(logs[k] || {}), [field]: value } });
+  };
+
+  const lastLogged = (lift) => {
+    for (let w = 20; w >= 1; w--) {
+      const l = logs[w + '-' + lift];
+      const kg = l ? parseNum(l.kg) : NaN;
+      if (kg > 0) return { w, kg };
+    }
+    return null;
+  };
+
+  const mood = celebrate || passComplete ? 'cheer' : p.type === 'deload' ? 'sleep' : p.type === 'test' ? 'determined' : 'happy';
+  const tabs = [
+    { id: 'A', title: 'Pass A', sub: 'Knä + rumpa', color: 'pink' },
+    { id: 'B', title: 'Pass B', sub: 'Överkropp ' + p.upper, color: 'lav' },
+    { id: 'C', title: 'Pass C', sub: 'Höft + rumpa', color: 'mint' },
+  ];
+  const passTitle = tab === 'A' ? 'Pass A – Knä + rumpa' : tab === 'C' ? 'Pass C – Höft + rumpa' : 'Pass B – Överkropp ' + p.upper;
+  const doneCount = exs.filter((e) => doneList.includes(e.id)).length;
+
+  return (
+    <div style={{ maxWidth: 560, margin: '0 auto', paddingBottom: 110 }}>
+      {/* Sticky veckoväljare */}
+      <header className="sticky top-0 z-40 px-3 pt-2 pb-2" style={{ background: 'rgba(255,247,242,0.94)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }}>
+        <div className="flex items-center gap-2 rounded-3xl px-2 py-2 pillow-soft" style={{ background: '#fff' }}>
+          <button type="button" onClick={() => changeWeek(-1)} disabled={week === 1} aria-label="Föregående vecka"
+            className="tap rounded-2xl font-fredoka shrink-0"
+            style={{ width: 56, height: 56, fontSize: 26, background: 'var(--pink)', color: 'var(--ink)', opacity: week === 1 ? 0.4 : 1 }}>◀</button>
+          <div className="flex-1 flex items-center justify-center gap-2" style={{ minWidth: 0 }}>
+            <Mochi mood={mood} size={64} />
+            <div style={{ minWidth: 0 }}>
+              <div className="font-fredoka" style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.05, whiteSpace: 'nowrap' }} aria-live="polite">Vecka {week}</div>
+              <div style={{ fontSize: 17, color: 'var(--ink-soft)', whiteSpace: 'nowrap' }}>av 20</div>
+            </div>
+          </div>
+          <button type="button" onClick={() => changeWeek(1)} disabled={week === 20} aria-label="Nästa vecka"
+            className="tap rounded-2xl font-fredoka shrink-0"
+            style={{ width: 56, height: 56, fontSize: 26, background: 'var(--pink)', color: 'var(--ink)', opacity: week === 20 ? 0.4 : 1 }}>▶</button>
+        </div>
+      </header>
+
+      <main className="px-3">
+        {/* Veckostatus */}
+        {p.type === 'deload' && (
+          <div className="rounded-3xl p-4 mt-3 pillow" style={{ background: 'var(--mint)', border: '2px solid var(--mint-strong)' }}>
+            <div className="font-fredoka" style={{ fontSize: 24, fontWeight: 700, color: 'var(--mint-deep)' }}>Vilovecka 🌙</div>
+            <div>Halva antalet set på allt, lätta vikter. Lätt ska kännas lätt.</div>
+          </div>
+        )}
+        {p.type === 'test' && (
+          <div className="rounded-3xl p-4 mt-3 pillow" style={{ background: 'var(--pink)', border: '2px solid var(--pink-strong)' }}>
+            <div className="font-fredoka" style={{ fontSize: 24, fontWeight: 700, color: 'var(--pink-deep)' }}>Testvecka 💪✨</div>
+            <div>Pass A: värm upp, sen knäböj 70 × 5. Dålig dag? Max reps på 65 i stället. Övriga lyft lätt.</div>
+          </div>
+        )}
+        {p.type === 'normal' && bi && (
+          <div className="rounded-3xl p-4 mt-3 pillow-soft" style={{ background: 'var(--peach)' }}>
+            <div className="font-fredoka" style={{ fontSize: 20, fontWeight: 600, color: 'var(--peach-deep)' }}>
+              {bi.name} · vecka {bi.idx} av {bi.len}
+            </div>
+            <div>Knäböj & RDL: {bi.rir}. Aldrig till failure.</div>
+          </div>
+        )}
+
+        {/* Mål */}
+        <section className="mt-4" aria-label="Mål">
+          <h2 className="font-fredoka mb-2" style={{ fontSize: 20, fontWeight: 600 }}>Mål 💖</h2>
+          <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+            {GOALS.map((g) => <GoalSticker key={g.id} goal={g} last={lastLogged(g.id)} />)}
+          </div>
+        </section>
+
+        {/* Passet */}
+        <section className="mt-5" aria-label={passTitle}>
+          <div className="flex items-end justify-between gap-2 mb-2">
+            <h2 className="font-fredoka" style={{ fontSize: 23, fontWeight: 700, lineHeight: 1.2 }}>{passTitle}</h2>
+            <span className="font-fredoka shrink-0" style={{ fontSize: 18, color: 'var(--ink-soft)' }}>{doneCount}/{exs.length}</span>
+          </div>
+          <div className="flex flex-col gap-3">
+            {exs.map((ex, i) => (
+              <ExerciseCard key={tab + ex.id} ex={ex} idx={i + 1} week={week}
+                done={doneList.includes(ex.id)} onToggle={() => toggle(ex.id)}
+                log={ex.lift ? logs[week + '-' + ex.lift] : null} onLog={onLog} />
+            ))}
+          </div>
+          {passComplete && (
+            <div className="mt-3 rounded-3xl p-3 text-center font-fredoka" style={{ background: 'var(--pink)', fontSize: 20, fontWeight: 600, color: 'var(--pink-deep)' }}>
+              Bra jobbat! Passet är klart ✨
+            </div>
+          )}
+          <button type="button" onClick={resetWeek}
+            className="tap w-full mt-4 rounded-3xl font-fredoka"
+            style={{ minHeight: 52, fontSize: 18, fontWeight: 600, background: '#fff', border: '2px solid var(--lav-strong)', color: 'var(--lav-deep)' }}>
+            Nollställ veckan
+          </button>
+        </section>
+
+        <Rules />
+      </main>
+
+      {/* Fast flikrad längst ner */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 safe-bottom px-2 pt-2" aria-label="Pass"
+        style={{ background: 'rgba(255,247,242,0.97)', borderTop: '2px solid var(--pink)' }}>
+        <div className="flex gap-2" style={{ maxWidth: 560, margin: '0 auto' }}>
+          {tabs.map((t) => {
+            const c = colorMap[t.color];
+            const active = tab === t.id;
+            const complete = exs && (done[week + '-' + t.id] || []).length > 0 &&
+              exercisesFor(t.id, week).every((e) => (done[week + '-' + t.id] || []).includes(e.id));
+            return (
+              <button key={t.id} type="button" onClick={() => { setTab(t.id); try { window.scrollTo({ top: 0 }); } catch (e) {} }}
+                aria-current={active ? 'page' : undefined}
+                className="tap flex-1 rounded-3xl font-fredoka"
+                style={{
+                  minWidth: 0, minHeight: 60, padding: '6px 4px',
+                  background: active ? c.strong : c.bg,
+                  border: '3px solid ' + (active ? c.deep : 'transparent'),
+                  color: 'var(--ink)',
+                }}>
+                <div style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.1 }}>{t.title}{complete ? ' ⭐' : ''}</div>
+                <div style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.sub}</div>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      <Celebration show={celebrate} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
